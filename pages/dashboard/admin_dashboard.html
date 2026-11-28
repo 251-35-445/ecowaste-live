@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoWaste | Admin Dashboard</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --green: #07834e;
+  --dark: #103c2c;
+  --bg: #f3f8f5;
+  --muted: #73867b;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--dark);
+  font-family: Inter, Arial, sans-serif;
+}
+a { text-decoration: none; }
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 245px;
+  background: linear-gradient(180deg, #103c2c, #075436);
+  padding: 24px 15px;
+  color: white;
+  overflow-y: auto;
+  z-index: 100;
+}
+.logo {
+  display: block;
+  color: white;
+  font-size: 23px;
+  font-weight: 800;
+  margin-bottom: 35px;
+}
+.logo i { color: #73e4a4; }
+.menu-label {
+  color: #a0c8b0;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin: 22px 12px 12px;
+}
+.menu-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 10px;
+  color: #dcefe3;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+.menu-link:hover,
+.menu-link.active {
+  background: #1d7650;
+  color: white;
+}
+.main {
+  margin-left: 245px;
+  padding: 28px;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+.topbar h4 {
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0;
+}
+.subtitle {
+  font-size: 12px;
+  color: var(--muted);
+}
+.admin-pill {
+  background: white;
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.hero {
+  background: linear-gradient(110deg, #103c2c, #07834e);
+  color: white;
+  border-radius: 17px;
+  padding: 32px;
+  margin-bottom: 25px;
+}
+.hero h2 {
+  font-size: 25px;
+  font-weight: 800;
+}
+.hero p {
+  color: #d6f3e2;
+  font-size: 13px;
+  margin: 0;
+}
+.section-title {
+  font-size: 16px;
+  font-weight: 800;
+  margin: 28px 0 16px;
+}
+.stat, .panel {
+  background: white;
+  border: 1px solid #e5eee7;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px #103c2c09;
+}
+.stat {
+  padding: 22px;
+  height: 100%;
+}
+.stat i {
+  font-size: 24px;
+  color: var(--green);
+}
+.stat h3 {
+  font-weight: 800;
+  margin: 12px 0 5px;
+}
+.stat p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+}
+.panel { padding: 22px; }
+.panel h5 {
+  font-size: 15px;
+  font-weight: 800;
+}
+.table { font-size: 12px; }
+.table th {
+  background: #f3f8f5;
+  color: var(--dark);
+}
+.table td, .table th {
+  padding: 12px;
+  vertical-align: middle;
+}
+.status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.ok {
+  background: #e1f5e9;
+  color: #087c47;
+}
+.alert-status {
+  background: #ffe5e5;
+  color: #b42323;
+}
+.pending {
+  background: #fff0d5;
+  color: #996600;
+}
+.done {
+  background: #e1f5e9;
+  color: #087c47;
+}
+.btn-green {
+  background: var(--green);
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.btn-green:hover {
+  background: #05663d;
+  color: white;
+}
+.form-select { font-size: 12px; }
+.progress { height: 8px; }
+.mobile-menu { display: none; }
+
+@media(max-width:991px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: .3s;
+  }
+  .sidebar.show { transform: translateX(0); }
+  .main {
+    margin-left: 0;
+    padding: 17px;
+  }
+  .mobile-menu { display: inline-flex; }
+}
+</style>
+<!-- Leaflet Map Library -->
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<script
+src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <a href="../../index.html" class="logo">
+    <i class="bi bi-recycle"></i> EcoWaste
+  </a>
+
+  <div class="menu-label">ADMIN MENU</div>
+
+  <a href="#overview" class="menu-link active">
+    <i class="bi bi-grid"></i> Overview
+  </a>
+
+  <a href="#bins" class="menu-link">
+    <i class="bi bi-trash3"></i> Smart Bins
+  </a>
+
+  <a href="#alerts" class="menu-link">
+    <i class="bi bi-exclamation-triangle"></i> Collection Alerts
+  </a>
+
+  <a href="#tasks" class="menu-link">
+    <i class="bi bi-truck"></i> Collection Tasks
+  </a>
+
+  <a href="#recycling" class="menu-link">
+    <i class="bi bi-recycle"></i> Recycling Overview
+  </a>
+
+  <a href="#marketplace" class="menu-link">
+    <i class="bi bi-shop"></i> Marketplace
+  </a>
+
+  <div class="menu-label">ACCOUNT</div>
+
+  <a href="/logout" class="menu-link">
+    <i class="bi bi-box-arrow-right"></i> Logout
+  </a>
+</aside>
+
+<!-- MAIN -->
+<main class="main" id="overview">
+
+  <div class="topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="btn btn-light mobile-menu"
+              id="menuBtn">
+        <i class="bi bi-list"></i>
+      </button>
+
+      <div>
+        <h4>Admin Dashboard</h4>
+        <span class="subtitle">
+          Manage the EcoWaste platform from one place.
+        </span>
+      </div>
+    </div>
+
+    <div class="admin-pill">
+      <i class="bi bi-shield-check text-success"></i>
+      Administrator
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <h2>EcoWaste Control Center</h2>
+    <p>
+      Monitor smart bins, respond to alerts and manage
+      waste collection activities.
+    </p>
+  </section>
+
+<p class="subtitle">
+  Smart Bin monitoring, task assignments, and collection records
+  are connected to the EcoWaste MySQL database.
+</p>
+
+  <!-- OVERVIEW -->
+  <h5 class="section-title">Platform Overview</h5>
+
+  <div class="row g-3">
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat">
+        <i class="bi bi-trash3"></i>
+        <h3 id="totalBins">0</h3>
+        <p>Total Smart Bins</p>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat">
+        <i class="bi bi-exclamation-triangle"></i>
+        <h3 id="totalAlerts">0</h3>
+        <p>Collection Alerts</p>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat">
+        <i class="bi bi-truck"></i>
+        <h3 id="totalTasks">0</h3>
+        <p>Collection Tasks</p>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat">
+        <i class="bi bi-recycle"></i>
+<h3 id="recycledWaste">N/A</h3>
+<p>Recycled Waste</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SMART BINS -->
+  <section id="bins">
+    <h5 class="section-title">Smart Bin Monitoring</h5>
+
+    <div class="panel table-responsive">
+      <table class="table table-bordered align-middle">
+        <thead>
+          <tr>
+            <th>Bin ID</th>
+            <th>Category</th>
+            <th>Location</th>
+            <th>Fill Level</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="binTable"></tbody>
+      </table>
+
+<div class="d-flex flex-wrap gap-2 mt-3">
+
+  <button type="button" class="btn-green" id="simulateBtn">
+    <i class="bi bi-play-circle"></i>
+    Start Demo Playback
+  </button>
+
+  <button type="button" class="btn btn-warning" id="pausePlaybackBtn" disabled>
+    <i class="bi bi-pause-circle"></i>
+    Pause
+  </button>
+
+  <button type="button" class="btn btn-danger" id="stopPlaybackBtn" disabled>
+    <i class="bi bi-stop-circle"></i>
+    Stop Demo
+  </button>
+
+</div>
+
+<div class="alert alert-info mt-3">
+  <strong>Sensor Mode:</strong>
+  <span id="sensorMode">Automatic Mode</span>
+
+  <hr>
+
+  <strong>Simulated Time:</strong>
+  <span id="simulatedTime">0 Hours</span>
+
+  <p class="mb-0 mt-2">
+    Automatic Mode: Readings update every 4 hours.
+    Demo Mode: Every 5 seconds represents 4 hours.
+  </p>
+</div>
+    </div>
+  </section>
+<!-- DIU CAMPUS SMART BIN MAP -->
+<section id="campusMap">
+
+  <h5 class="section-title">
+    DIU Campus Smart Bin Map
+  </h5>
+
+  <div class="panel">
+
+    <p class="subtitle">
+      Monitor smart bin locations and fill levels
+      across the DIU campus.
+      Bin locations are simulated.
+    </p>
+
+    <div id="diuMap"
+         style="height:450px; width:100%;
+                border-radius:12px; z-index:1;">
+    </div>
+
+    <div class="d-flex flex-wrap gap-3 mt-3">
+
+      <span style="color:#198754;">
+        ● Normal (0–49%)
+      </span>
+
+      <span style="color:#d39e00;">
+        ● Collection Needed (50–79%)
+      </span>
+
+      <span style="color:#dc3545;">
+        ● Critical (80–100%)
+      </span>
+
+    </div>
+
+  </div>
+
+</section>
+  <!-- ALERTS -->
+  <section id="alerts">
+    <h5 class="section-title">Collection Alerts</h5>
+
+    <div class="panel">
+      <p class="subtitle">
+        Bins reaching 50% capacity automatically appear below.
+      </p>
+
+      <div class="table-responsive">
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>Bin</th>
+              <th>Fill</th>
+              <th>Alert</th>
+              <th>Assign Collector</th>
+            </tr>
+          </thead>
+          <tbody id="alertTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TASKS -->
+  <section id="tasks">
+    <h5 class="section-title">Collection Task Tracking</h5>
+
+    <div class="panel table-responsive">
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>Task ID</th>
+            <th>Bin</th>
+            <th>Collector</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="taskTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- RECYCLING -->
+  <section id="recycling">
+    <h5 class="section-title">Recycling Overview</h5>
+
+    <div class="panel">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="p-3 bg-light rounded">
+            <h5>Sorting</h5>
+            <p class="subtitle mb-0">
+              Separate collected waste by material category.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="p-3 bg-light rounded">
+            <h5>Processing</h5>
+            <p class="subtitle mb-0">
+              Prepare materials for recycling operations.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="p-3 bg-light rounded">
+            <h5>Recycling Records</h5>
+            <p class="subtitle mb-0">
+              Track recycled quantities and outcomes.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+<!-- ADD RECYCLING RECORD FORM -->
+<section id="addRecyclingRecord">
+  <h5 class="section-title">Add Recycling Record</h5>
+
+  <div class="panel">
+    <form id="recyclingForm">
+
+      <div class="row g-3">
+
+        <div class="col-md-6">
+          <label for="materialType" class="form-label">
+            Material Type
+          </label>
+
+          <select
+            id="materialType"
+            class="form-select"
+            required
+          >
+            <option value="">Select Material</option>
+            <option value="Plastic">Plastic</option>
+            <option value="Paper">Paper</option>
+            <option value="Glass">Glass</option>
+            <option value="Metal">Metal</option>
+            <option value="Organic">Organic</option>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label for="recyclingWeight" class="form-label">
+            Recycled Weight (kg)
+          </label>
+
+          <input
+            type="number"
+            id="recyclingWeight"
+            class="form-control"
+            min="0.01"
+            max="99999999.99"
+            step="0.01"
+            placeholder="Enter weight in kg"
+            required
+          >
+        </div>
+
+      </div>
+
+      <button type="submit" class="btn-green mt-3">
+        <i class="bi bi-plus-circle"></i>
+        Save Recycling Record
+      </button>
+
+      <p id="recyclingMessage" class="mt-3 mb-0"></p>
+
+    </form>
+  </div>
+</section>
+<!-- RECYCLING RECORDS HISTORY -->
+<section id="recyclingHistory">
+  <h5 class="section-title">Recycling Records History</h5>
+
+  <div class="panel table-responsive">
+    <table class="table table-bordered align-middle">
+      <thead>
+        <tr>
+          <th>Record ID</th>
+          <th>Material Type</th>
+          <th>Weight (kg)</th>
+          <th>Recycled Date</th>
+        </tr>
+      </thead>
+
+      <tbody id="recyclingHistoryTable">
+        <tr>
+          <td colspan="4" class="text-center">
+            Loading recycling records...
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+  <!-- MARKETPLACE -->
+<section id="marketplace">
+  <h5 class="section-title">Marketplace Overview</h5>
+
+  <div class="panel">
+    <div class="row g-3">
+
+      <div class="col-md-3">
+        <div class="p-3 bg-light rounded">
+          <h5>Active Listings</h5>
+          <h3 class="fw-bold" id="adminActiveListings">0</h3>
+          <p class="subtitle mb-0">Available listings</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="p-3 bg-light rounded">
+          <h5>Pending Orders</h5>
+          <h3 class="fw-bold" id="adminBuyerOffers">0</h3>
+          <p class="subtitle mb-0">Waiting for seller</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="p-3 bg-light rounded">
+          <h5>Accepted Orders</h5>
+          <h3 class="fw-bold" id="adminAcceptedOrders">0</h3>
+          <p class="subtitle mb-0">Accepted by seller</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="p-3 bg-light rounded">
+          <h5>Completed Deals</h5>
+          <h3 class="fw-bold" id="adminCompletedDeals">0</h3>
+          <p class="subtitle mb-0">Completed transactions</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="panel mt-4">
+  <h5 class="mb-3">Payment Overview</h5>
+
+  <p class="subtitle">
+    Demo payment summary — Latest 200 orders
+  </p>
+
+  <div class="row g-3">
+
+    <div class="col-md-3">
+      <div class="p-3 bg-light rounded">
+        <h5>Total Transactions</h5>
+        <h3 class="fw-bold" id="adminTotalTransactions">0</h3>
+        <p class="subtitle mb-0">Recorded payments</p>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="p-3 bg-light rounded">
+        <h5>Payment Volume</h5>
+        <h3 class="fw-bold text-success" id="adminPaymentVolume">৳0.00</h3>
+        <p class="subtitle mb-0">Simulated payments</p>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="p-3 bg-light rounded">
+        <h5>Successful Payments</h5>
+        <h3 class="fw-bold text-success" id="adminPaidPayments">0</h3>
+        <p class="subtitle mb-0">Paid transactions</p>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="p-3 bg-light rounded">
+        <h5>Pending Payments</h5>
+        <h3 class="fw-bold text-warning" id="adminPendingPayments">0</h3>
+        <p class="subtitle mb-0">Awaiting payment</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+<div class="panel mt-4">
+  <h5>Marketplace Transaction History</h5>
+
+  <p class="subtitle">
+    Order and demo payment records
+  </p>
+
+  <div class="table-responsive">
+    <table class="table table-bordered table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Product</th>
+          <th>Buyer</th>
+          <th>Seller</th>
+          <th>Weight (KG)</th>
+          <th>Total Price (BDT)</th>
+          <th>Order Status</th>
+          <th>Payment Method</th>
+          <th>Payment Status</th>
+          <th>Transaction ID</th>
+          <th>Payment Date</th>
+          <th>Created Date</th>
+        </tr>
+      </thead>
+
+      <tbody id="adminMarketplaceOrdersTable">
+        <tr>
+          <td colspan="12">Loading orders...</td>
+        </tr>
+      </tbody>
+
+    </table>
+  </div>
+</div>
+
+
+</section>
+
+  <p class="text-center subtitle mt-4">
+    © 2026 EcoWaste | Admin Control Center
+  </p>
+</main>
+
+<script>
+const bins = [];
+
+const collectors = [];
+
+async function loadCollectors() {
+  try {
+    const response = await fetch("/api/collectors");
+
+    if (!response.ok) {
+      throw new Error("Failed to load collectors");
+    }
+
+    const data = await response.json();
+
+    collectors.splice(
+      0,
+      collectors.length,
+      ...data.map(collector => ({
+        id: String(collector.id),
+        name: collector.full_name
+      }))
+    );
+
+    render();
+
+  } catch (error) {
+    console.error("Error loading collectors:", error);
+    alert("Could not load collectors from database.");
+  }
+}
+
+const tasks = [];
+let nextTaskId = 1;
+// DIU Campus Smart Bin Map
+let campusMap = null;
+let binMarkerLayer = null;
+
+function updateCampusMap(displayBins) {
+
+  if (typeof L === "undefined") return;
+
+  if (!campusMap) {
+
+    campusMap = L.map("diuMap").setView(
+      [23.8768, 90.3210], 17
+    );
+
+const streetMap = L.tileLayer(
+  "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {
+    maxZoom: 19,
+    attribution: "&copy; OpenStreetMap contributors"
+  }
+);
+
+const satelliteMap = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  {
+    maxZoom: 19,
+    attribution: "Tiles &copy; Esri and imagery contributors"
+  }
+);
+
+satelliteMap.addTo(campusMap);
+
+L.control.layers({
+  "Satellite View": satelliteMap,
+  "Street View": streetMap
+}, null, {
+  position: "topright",
+  collapsed: false
+}).addTo(campusMap);
+
+L.control.scale({
+  position: "bottomleft"
+}).addTo(campusMap);
+
+    binMarkerLayer = L.layerGroup().addTo(campusMap);
+  }
+
+  binMarkerLayer.clearLayers();
+
+  displayBins.forEach(bin => {
+
+    if (bin.latitude == null ||
+        bin.longitude == null ||
+        !Number.isFinite(bin.latitude) ||
+        !Number.isFinite(bin.longitude)) return;
+
+    const color =
+      bin.level >= 80 ? "#dc3545" :
+      bin.level >= 50 ? "#d39e00" :
+      "#198754";
+
+    const status =
+      bin.level >= 80 ? "Critical" :
+      bin.level >= 50 ? "Collection Needed" :
+      "Normal";
+
+    const binIcon = L.divIcon({
+  className: "smart-bin-marker",
+  html: `
+    <div style="
+      background:${color};
+      color:white;
+      border:2px solid white;
+      border-radius:10px;
+      padding:5px 8px;
+      text-align:center;
+      box-shadow:0 3px 10px rgba(0,0,0,0.5);
+      font-size:12px;
+      font-weight:bold;
+      white-space:nowrap;
+    ">
+      <i class="bi bi-trash3-fill"
+         style="font-size:22px;"></i>
+      <div>${bin.level}%</div>
+    </div>
+  `,
+  iconSize: [52, 58],
+  iconAnchor: [26, 29],
+  popupAnchor: [0, -30]
+});
+
+const marker = L.marker(
+  [bin.latitude, bin.longitude],
+  { icon: binIcon }
+).addTo(binMarkerLayer);
+
+
+    marker.bindPopup(`
+      <strong>${bin.id}</strong><br>
+      Category: ${bin.name}<br>
+      Location: ${bin.location}<br>
+      Fill Level: ${bin.level}%<br>
+      Status: ${status}<br>
+      Mode: ${demoMode ? "Demo" : "Automatic"}
+    `);
+
+    marker.bindTooltip(
+      bin.id + " | " + bin.level + "%",
+      { direction: "top" }
+    );
+
+  });
+}
+
+function render() {
+  const displayBins = demoMode ? demoBins : bins;
+  updateCampusMap(displayBins);
+  const binTable = document.getElementById("binTable");
+  const alertTable = document.getElementById("alertTable");
+  const taskTable = document.getElementById("taskTable");
+
+  binTable.innerHTML = "";
+  alertTable.innerHTML = "";
+  taskTable.innerHTML = "";
+
+  const alerts = displayBins.filter(b => b.level >= 50);
+
+  document.getElementById("totalBins").textContent = displayBins.length;
+  document.getElementById("totalAlerts").textContent = alerts.length;
+  document.getElementById("totalTasks").textContent = tasks.length;
+
+  displayBins.forEach(bin => {
+    const isAlert = bin.level >= 50;
+
+    binTable.innerHTML += `
+      <tr>
+        <td>${bin.id}</td>
+        <td>${bin.name}</td>
+        <td>${bin.location}</td>
+        <td style="min-width:130px">
+          <strong>${bin.level}%</strong>
+          <div class="progress mt-2">
+            <div class="progress-bar ${isAlert ? 'bg-danger' : 'bg-success'}"
+                 style="width:${bin.level}%"></div>
+          </div>
+        </td>
+        <td>
+          <span class="status ${isAlert ? 'alert-status' : 'ok'}">
+            ${isAlert ? 'Collection Alert' : 'Normal'}
+          </span>
+        </td>
+      </tr>`;
+  });
+
+  alerts.forEach(bin => {
+    const existing = tasks.find(
+      t => t.binId === bin.id && t.status !== "Completed"
+    );
+
+    let action = "";
+
+    if (existing) {
+      action = `
+        <span class="status pending">
+          Assigned: ${existing.collectorName}
+        </span>`;
+    } else {
+      action = `
+        <div class="d-flex gap-2">
+          <select class="form-select" id="collector-${bin.id}">
+            ${collectors.map(c =>
+              "<option value='" + c.id + "'>" + c.name + "</option>"
+            ).join("")}
+          </select>
+          <button class="btn-green" onclick="assignTask('${bin.id}')">
+            Assign
+          </button>
+        </div>`;
+    }
+
+    alertTable.innerHTML += `
+      <tr>
+        <td>${bin.name} (${bin.id})</td>
+        <td>${bin.level}%</td>
+        <td>
+          <span class="status alert-status">
+            Collection Needed
+          </span>
+        </td>
+        <td>${action}</td>
+      </tr>`;
+  });
+
+  if (alerts.length === 0) {
+    alertTable.innerHTML = `
+      <tr>
+        <td colspan="4" class="text-center text-muted">
+          No collection alerts right now.
+        </td>
+      </tr>`;
+  }
+
+  tasks.forEach(task => {
+    taskTable.innerHTML += `
+      <tr>
+        <td>${task.id}</td>
+        <td>${task.binId}</td>
+        <td>${task.collectorName}</td>
+        <td>
+          <span class="status ${task.status === 'Completed' ? 'done' : 'pending'}">
+            ${task.status}
+          </span>
+        </td>
+        <td>
+          ${task.status === "Completed"
+  ? (task.proofPhoto
+      ? `<button class="btn-green"
+           onclick="window.open('/api/admin/tasks/${Number(task.id.replace('TASK-', ''))}/photo', '_blank')">
+           View Photo Proof
+         </button>`
+      : `<span class="text-muted">No Photo Available</span>`)
+  
+: `<span class="text-muted">
+       Awaiting Collector Verification
+     </span>`}
+
+        </td>
+      </tr>`;
+  });
+
+  if (tasks.length === 0) {
+    taskTable.innerHTML = `
+      <tr>
+        <td colspan="5" class="text-center text-muted">
+          No collection tasks assigned yet.
+        </td>
+      </tr>`;
+  }
+}
+
+async function assignTask(binId) {
+  if (demoMode) {
+    alert("Task assignment is disabled in Demo Mode.");
+    return;
+  }
+  const select = document.getElementById("collector-" + binId);
+
+  if (!select) {
+    alert("Collector selection not found!");
+    return;
+  }
+
+  const collectorId = Number(select.value);
+
+  if (!Number.isInteger(collectorId) || collectorId <= 0) {
+    alert("Please select a valid collector.");
+    return;
+  }
+
+  const existing = tasks.find(
+    t => t.binId === binId && t.status !== "Completed"
+  );
+
+  if (existing) {
+    alert("This bin already has an active task.");
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/tasks", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        bin_code: binId,
+        collector_id: collectorId
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Task assignment failed");
+    }
+
+    const collector = collectors.find(
+      c => Number(c.id) === collectorId
+    );
+
+    tasks.push({
+      id: "TASK-" + String(result.task_id).padStart(3, "0"),
+      binId: binId,
+      collectorId: collectorId,
+      collectorName: collector ? collector.name : "Unknown",
+      status: "Pending"
+    });
+
+    render();
+
+    alert("Task assigned successfully!");
+
+  } catch (error) {
+    console.error("Assignment Error:", error);
+    alert("Error: " + error.message);
+  }
+}
+
+  async function completeTask(taskId) {
+    
+if (demoMode) {
+    alert("Task completion is disabled in Demo Mode.");
+    return;
+  }
+    const task = tasks.find(t => t.id === taskId);
+   if (!task) {
+    alert("Task not found!");
+    return;
+  }
+
+  if (!confirm("Are you sure you want to complete this task?")) {
+    return;
+  }
+
+  const numericTaskId = Number(taskId.replace("TASK-", ""));
+
+  try {
+    const response = await fetch(
+      "/api/tasks/" + numericTaskId + "/complete",
+      {
+        method: "PATCH"
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Failed to complete task");
+    }
+
+    await loadTasks();
+    await loadBins();
+    alert("Task completed successfully!");
+
+  } catch (error) {
+    console.error("Complete Task Error:", error);
+    alert("Error: " + error.message);
+  }
+}
+function renderDemoBins() {
+  render();
+}
+// Demo Sensor Playback
+let playbackTimer = null;
+let simulatedHours = 0;
+let demoMode = false;
+let demoBins = [];
+
+const startPlaybackBtn = document.getElementById("simulateBtn");
+const pausePlaybackBtn = document.getElementById("pausePlaybackBtn");
+const stopPlaybackBtn = document.getElementById("stopPlaybackBtn");
+
+startPlaybackBtn.addEventListener("click", () => {
+
+  if (playbackTimer !== null) return;
+
+  if (!demoMode) {
+    demoBins = bins.map(bin => ({ ...bin }));
+    simulatedHours = 0;
+    demoMode = true;
+  }
+
+  document.getElementById("sensorMode").textContent =
+    "Demo Playback Running";
+
+  startPlaybackBtn.disabled = true;
+  pausePlaybackBtn.disabled = false;
+  stopPlaybackBtn.disabled = false;
+
+  playbackTimer = setInterval(() => {
+
+    simulatedHours += 4;
+
+    demoBins.forEach(bin => {
+      const growthRates = {
+  "BIN-001": 8,
+  "BIN-002": 6,
+  "BIN-003": 4,
+  "BIN-004": 3,
+  "BIN-005": 2,
+  "BIN-006": 5
+};
+
+const hour = (8 + simulatedHours) % 24;
+
+const timeFactor =
+  hour >= 8 && hour <= 17 ? 1.5 :
+  hour >= 18 && hour <= 21 ? 1.0 : 0.5;
+
+const increase = Math.max(
+  1,
+  Math.round((growthRates[bin.id] || 3) * timeFactor)
+);
+      bin.level = Math.min(100, bin.level + increase);
+    });
+
+    document.getElementById("simulatedTime").textContent =
+      simulatedHours + " Hours";
+
+    renderDemoBins();
+
+  }, 5000);
+});
+
+pausePlaybackBtn.addEventListener("click", () => {
+
+  clearInterval(playbackTimer);
+  playbackTimer = null;
+
+  document.getElementById("sensorMode").textContent =
+    "Demo Playback Paused";
+
+  startPlaybackBtn.disabled = false;
+  pausePlaybackBtn.disabled = true;
+});
+
+stopPlaybackBtn.addEventListener("click", async () => {
+
+  clearInterval(playbackTimer);
+
+  playbackTimer = null;
+  demoMode = false;
+  simulatedHours = 0;
+  demoBins = [];
+
+  document.getElementById("sensorMode").textContent =
+    "Automatic Mode";
+
+  document.getElementById("simulatedTime").textContent =
+    "0 Hours";
+
+  startPlaybackBtn.disabled = false;
+  pausePlaybackBtn.disabled = true;
+  stopPlaybackBtn.disabled = true;
+
+  await loadBins();
+});
+
+document.getElementById("menuBtn").addEventListener("click", () => {
+  document.getElementById("sidebar").classList.toggle("show");
+});
+
+const sidebarLinks = document.querySelectorAll(".sidebar a[href^='#']");
+
+function updateActiveSidebar() {
+  const currentSection = window.location.hash || "#overview";
+
+  sidebarLinks.forEach(link => {
+    link.classList.toggle(
+      "active",
+      link.getAttribute("href") === currentSection
+    );
+  });
+}
+
+sidebarLinks.forEach(link => {
+  link.addEventListener("click", () => {
+    document.getElementById("sidebar").classList.remove("show");
+  });
+});
+
+window.addEventListener("hashchange", updateActiveSidebar);
+
+updateActiveSidebar();
+
+// Load Smart Bins from MySQL through Flask API
+async function loadBins() {
+  try {
+    const response = await fetch("/api/bins");
+
+    if (!response.ok) {
+      throw new Error("Failed to load bins");
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data)) {
+      throw new Error("Invalid API response");
+    }
+
+    bins.splice(
+      0,
+      bins.length,
+      ...data.map(bin => ({
+        id: bin.bin_code,
+        name: bin.category.charAt(0).toUpperCase()
+              + bin.category.slice(1),
+        location: bin.location,
+level: Number(bin.fill_level),
+latitude: bin.latitude === null
+  ? null : Number(bin.latitude),
+longitude: bin.longitude === null
+  ? null : Number(bin.longitude),
+lastUpdated: bin.last_simulated_at
+      }))
+    );
+
+    render();
+
+  } catch (error) {
+    console.error("Error loading Smart Bins:", error);
+    alert("Could not load Smart Bins from Database.");
+  }
+}
+// Automatic Smart Bin Refresh
+setInterval(async () => {
+  if (demoMode) return;
+
+  if (document.activeElement?.id.startsWith("collector-")) {
+    return;
+  }
+
+  await loadBins();
+}, 30000);
+
+async function loadTasks() {
+  try {
+    const response = await fetch("/api/tasks");
+
+    if (!response.ok) {
+      throw new Error("Failed to load tasks");
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data)) {
+      throw new Error("Invalid tasks data");
+    }
+
+    tasks.splice(
+      0,
+      tasks.length,
+      ...data.map(task => ({
+        id: "TASK-" + String(task.id).padStart(3, "0"),
+        binId: task.bin_code,
+        collectorId: task.collector_id,
+        collectorName: task.collector_name,
+proofPhoto: task.proof_photo,
+status: task.status === "completed"
+  ? "Completed"
+  : task.status === "in_progress"
+    ? "In Progress"
+    : "Pending"
+      }))
+    );
+
+    render();
+
+  } catch (error) {
+    console.error("Error loading tasks:", error);
+    alert("Could not load tasks from database.");
+  }
+}
+async function loadRecyclingStats() {
+  try {
+    const response = await fetch("/api/recycling/stats");
+
+    if (!response.ok) {
+      throw new Error("Failed to load recycling statistics");
+    }
+
+    const data = await response.json();
+
+    document.getElementById("recycledWaste").textContent =
+      Number(data.total_recycled_kg).toFixed(2) + " kg";
+
+  } catch (error) {
+    console.error("Recycling Statistics Error:", error);
+
+    document.getElementById("recycledWaste").textContent = "N/A";
+  }
+}
+document.getElementById("recyclingForm")
+  .addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const materialType =
+      document.getElementById("materialType").value;
+
+    const weight =
+      document.getElementById("recyclingWeight").value;
+
+    const message =
+      document.getElementById("recyclingMessage");
+
+    message.textContent = "Saving...";
+
+    try {
+      const response = await fetch("/api/recycling/records", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          material_type: materialType,
+          weight_kg: weight
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Save failed");
+      }
+
+      message.textContent = "Recycling record saved successfully!";
+      message.style.color = "green";
+
+      document.getElementById("recyclingForm").reset();
+
+      await loadRecyclingStats();
+
+    } catch (error) {
+      message.textContent = error.message;
+      message.style.color = "red";
+    }
+  });
+async function loadRecyclingHistory() {
+  const table = document.getElementById("recyclingHistoryTable");
+
+  try {
+    const response = await fetch("/api/recycling/records");
+
+    if (!response.ok) {
+      throw new Error("Could not load recycling records");
+    }
+
+    const records = await response.json();
+
+    table.innerHTML = "";
+
+    if (records.length === 0) {
+      table.innerHTML = `
+        <tr>
+          <td colspan="4" class="text-center">
+            No recycling records found.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    records.forEach(record => {
+      const row = document.createElement("tr");
+
+      const values = [
+        record.id,
+        record.material_type,
+        Number(record.weight_kg).toFixed(2),
+        record.recycled_at
+          ? new Date(record.recycled_at).toLocaleString("en-GB")
+          : "N/A"
+      ];
+
+      values.forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+
+      table.appendChild(row);
+    });
+
+  } catch (error) {
+    console.error("Recycling History Error:", error);
+
+    table.innerHTML = `
+      <tr>
+        <td colspan="4" class="text-center text-danger">
+          Could not load recycling history.
+        </td>
+      </tr>
+    `;
+  }
+}
+loadBins();
+loadCollectors();
+loadTasks();
+recyclingForm.reset();
+loadRecyclingStats();
+loadRecyclingHistory();
+async function loadAdminMarketplace() {
+  try {
+    const [listingsResponse, ordersResponse] = await Promise.all([
+      fetch("/api/marketplace/listings"),
+      fetch("/api/marketplace/admin/orders")
+    ]);
+
+    if (!listingsResponse.ok || !ordersResponse.ok) {
+      throw new Error("Marketplace data could not be loaded");
+    }
+
+    const listingsData = await listingsResponse.json();
+    const ordersData = await ordersResponse.json();
+
+    const listings = listingsData.listings || [];
+    const orders = ordersData.orders || [];
+
+    const activeListings = listings.filter(
+      item => item.status === "active"
+    ).length;
+
+    const pendingOrders = orders.filter(
+      item => item.status === "pending"
+    ).length;
+
+    const completedDeals = orders.filter(
+      item => item.status === "completed"
+    ).length;
+    const acceptedOrders = orders.filter(
+  item => item.status === "accepted"
+).length;
+
+document.getElementById("adminAcceptedOrders").textContent =
+  acceptedOrders;
+    document.getElementById("adminActiveListings").textContent =
+      activeListings;
+
+    document.getElementById("adminBuyerOffers").textContent =
+      pendingOrders;
+
+    document.getElementById("adminCompletedDeals").textContent =
+      completedDeals;
+    const recordedPayments = orders.filter(
+  item => item.payment_id != null
+);
+
+const paidPayments = recordedPayments.filter(
+  item => item.payment_status === "paid"
+);
+
+const pendingPayments = recordedPayments.filter(
+  item => item.payment_status === "pending"
+);
+
+const paymentVolume = paidPayments
+  .filter(item => Number(item.is_simulated) === 1)
+  .reduce(
+    (total, item) =>
+      total + Number(item.payment_amount || 0),
+    0
+  );
+
+document.getElementById("adminTotalTransactions").textContent =
+  recordedPayments.length;
+
+document.getElementById("adminPaymentVolume").textContent =
+  "৳" + paymentVolume.toFixed(2);
+
+document.getElementById("adminPaidPayments").textContent =
+  paidPayments.length;
+
+document.getElementById("adminPendingPayments").textContent =
+  pendingPayments.length;
+
+  } catch (error) {
+    console.error("Admin marketplace error:", error);
+  }
+}
+
+loadAdminMarketplace();
+async function loadAdminMarketplaceOrders() {
+  const tbody = document.getElementById(
+    "adminMarketplaceOrdersTable"
+  );
+
+  if (!tbody) return;
+
+  function showMessage(message) {
+    tbody.innerHTML = "";
+    const row = tbody.insertRow();
+    const cell = row.insertCell();
+    cell.colSpan = 12;
+    cell.textContent = message;
+    cell.className = "text-center";
+  }
+
+  showMessage("Loading orders...");
+
+  try {
+    const response = await fetch(
+      "/api/marketplace/admin/orders"
+    );
+
+    if (!response.ok) {
+      throw new Error("Unable to load orders");
+    }
+
+    const data = await response.json();
+    const orders = data.orders || [];
+
+    tbody.innerHTML = "";
+
+    if (orders.length === 0) {
+      showMessage("No marketplace orders found.");
+      return;
+    }
+
+    const paymentMethods = {
+      bkash: "bKash",
+      nagad: "Nagad",
+      rocket: "Rocket",
+      card: "Debit / Credit Card",
+      cash: "Cash on Delivery"
+    };
+
+    orders.forEach(order => {
+      const row = tbody.insertRow();
+
+      let paymentStatus =
+        order.payment_status || "unpaid";
+
+      if (paymentStatus === "paid") {
+        paymentStatus =
+          Number(order.is_simulated) === 1
+            ? "Paid (Demo)"
+            : "Paid";
+      } else if (paymentStatus === "pending") {
+        paymentStatus = "Pending";
+      } else if (
+        order.status === "completed" &&
+        !order.payment_id
+      ) {
+        paymentStatus = "Legacy Order";
+      } else {
+        paymentStatus = "Unpaid";
+      }
+
+      const values = [
+        "#" + order.order_id,
+        order.title,
+        (order.buyer_name || "Buyer") +
+          " (#" + order.buyer_id + ")",
+        (order.seller_name || "Seller") +
+          " (#" + order.seller_id + ")",
+        order.quantity_kg,
+        "৳" + Number(order.total_price || 0).toFixed(2),
+        order.status,
+        paymentMethods[order.payment_method] ||
+          order.payment_method || "-",
+        paymentStatus,
+        order.transaction_id || "-",
+        order.paid_at || "-",
+        order.created_at
+      ];
+
+      values.forEach((value, index) => {
+        const cell = row.insertCell();
+        cell.textContent = value ?? "-";
+
+        if (index === 6) {
+          if (order.status === "completed") {
+            cell.className = "text-success fw-bold";
+          } else if (order.status === "rejected") {
+            cell.className = "text-danger fw-bold";
+          } else {
+            cell.className = "text-warning fw-bold";
+          }
+        }
+
+        if (index === 8) {
+          if (order.payment_status === "paid") {
+            cell.className = "text-success fw-bold";
+          } else if (order.payment_status === "pending") {
+            cell.className = "text-warning fw-bold";
+          } else {
+            cell.className = "text-muted";
+          }
+        }
+
+        if (index === 9) {
+          cell.style.minWidth = "180px";
+          cell.style.overflowWrap = "anywhere";
+        }
+      });
+    });
+
+  } catch (error) {
+    showMessage(error.message);
+    console.error(error);
+  }
+}
+
+
+loadAdminMarketplaceOrders();
+</script>
+</body>
+</html>

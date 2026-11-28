@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Bin Monitoring | EcoWaste</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --primary:#07834e;
+  --dark:#103c2c;
+  --bg:#f3f8f5;
+  --muted:#718276;
+}
+*{box-sizing:border-box}
+body{
+  font-family:Inter,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--dark);
+  margin:0;
+}
+a{text-decoration:none}
+.topbar{
+  background:white;
+  padding:17px 0;
+  border-bottom:1px solid #e4eee7;
+}
+.brand{
+  color:var(--dark);
+  font-weight:800;
+  font-size:23px;
+}
+.brand i{color:var(--primary)}
+.page-header{
+  padding:45px 0 25px;
+}
+.page-header h1{
+  font-size:32px;
+  font-weight:800;
+}
+.page-header p{
+  color:var(--muted);
+  font-size:14px;
+}
+.summary-card,.bin-card,.filter-box{
+  background:white;
+  border:1px solid #e4eee7;
+  border-radius:16px;
+  box-shadow:0 6px 22px #103c2c0a;
+}
+.summary-card{padding:23px;height:100%}
+.summary-card i{
+  font-size:26px;
+  color:var(--primary);
+}
+.summary-card h3{
+  font-weight:800;
+  margin:12px 0 5px;
+}
+.summary-card p{
+  font-size:12px;
+  color:var(--muted);
+  margin:0;
+}
+.filter-box{
+  padding:20px;
+  margin:28px 0;
+}
+.bin-card{
+  padding:24px;
+  height:100%;
+  transition:.25s;
+}
+.bin-card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 15px 30px #103c2c18;
+}
+.bin-icon{
+  width:55px;height:55px;
+  border-radius:14px;
+  display:grid;
+  place-items:center;
+  font-size:26px;
+  margin-bottom:20px;
+}
+.bin-card h5{
+  font-weight:800;
+  font-size:17px;
+}
+.bin-meta{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.9;
+}
+.bin-meta i{margin-right:5px}
+.fill-row{
+  display:flex;
+  justify-content:space-between;
+  margin:18px 0 9px;
+  font-size:13px;
+  font-weight:700;
+}
+.progress{
+  height:10px;
+  border-radius:20px;
+  background:#edf2ef;
+}
+.progress-bar{border-radius:20px}
+.status{
+  display:inline-block;
+  font-size:11px;
+  font-weight:700;
+  padding:7px 11px;
+  border-radius:20px;
+  margin-top:18px;
+}
+.normal{background:#e1f5e9;color:#087c47}
+.alert{background:#ffe5e5;color:#b42323}
+.demo-note{
+  background:#e9f5ed;
+  color:#35684b;
+  border-radius:12px;
+  padding:15px;
+  font-size:12px;
+  margin-top:30px;
+}
+.btn-green{
+  background:var(--primary);
+  color:white;
+  border:0;
+  border-radius:9px;
+  padding:10px 17px;
+  font-size:13px;
+  font-weight:700;
+}
+.btn-green:hover{background:#05663d;color:white}
+footer{
+  text-align:center;
+  padding:35px;
+  color:var(--muted);
+  font-size:12px;
+}
+@media(max-width:576px){
+  .page-header h1{font-size:25px}
+}
+</style>
+<!-- Leaflet Map Library -->
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<script
+src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="container d-flex justify-content-between align-items-center gap-3">
+    <a href="/" class="brand">
+      <i class="bi bi-recycle"></i> EcoWaste
+    </a>
+    <a href="/citizen-dashboard" class="btn btn-outline-success btn-sm">
+      <i class="bi bi-arrow-left"></i> Dashboard
+    </a>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="page-header">
+    <h1>Smart Bin Monitoring</h1>
+    <p>Monitor waste bin capacity, status and collection alerts.</p>
+    <span class="badge text-bg-success">Automatic Sensor Monitoring</span>
+  </section>
+
+  <div class="row g-3">
+    <div class="col-6 col-lg-3">
+      <div class="summary-card">
+        <i class="bi bi-trash3"></i>
+        <h3 id="totalBins">0</h3>
+        <p>Total Smart Bins</p>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="summary-card">
+        <i class="bi bi-check-circle"></i>
+        <h3 id="normalBins">0</h3>
+        <p>Normal Bins</p>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="summary-card">
+        <i class="bi bi-exclamation-triangle"></i>
+        <h3 id="alertBins">0</h3>
+        <p>Collection Alerts</p>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="summary-card">
+        <i class="bi bi-percent"></i>
+        <h3 id="averageFill">0%</h3>
+        <p>Average Fill Level</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="filter-box">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-5">
+        <label for="categoryFilter" class="form-label fw-semibold">
+          Waste Category
+        </label>
+        <select id="categoryFilter" class="form-select">
+          <option value="all">All Categories</option>
+          <option value="Organic">Organic</option>
+          <option value="Plastic">Plastic</option>
+          <option value="Paper">Paper</option>
+          <option value="Glass">Glass</option>
+          <option value="Metal">Metal</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label for="statusFilter" class="form-label fw-semibold">
+          Bin Status
+        </label>
+        <select id="statusFilter" class="form-select">
+          <option value="all">All Status</option>
+          <option value="normal">Normal</option>
+          <option value="alert">Collection Alert</option>
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <button class="btn-green w-100" id="simulateBtn">
+          <i class="bi bi-arrow-repeat"></i>
+          Refresh Readings
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- DIU Campus Satellite Map -->
+<section class="filter-box">
+
+  <h5 class="fw-bold mb-2">
+    <i class="bi bi-geo-alt-fill text-success"></i>
+    DIU Campus Smart Bin Map
+  </h5>
+
+  <p class="text-muted small">
+    Monitor smart bin locations and current fill levels.
+    Bin locations are simulated.
+  </p>
+
+  <div id="diuMap"
+       style="height:450px;width:100%;
+              border-radius:12px;z-index:1;">
+  </div>
+
+  <div class="d-flex flex-wrap gap-3 mt-3 small">
+
+    <span style="color:#198754;">
+      ● Normal (0–49%)
+    </span>
+
+    <span style="color:#d39e00;">
+      ● Collection Needed (50–79%)
+    </span>
+
+    <span style="color:#dc3545;">
+      ● Critical (80–100%)
+    </span>
+
+  </div>
+
+</section>
+  <div class="row g-4" id="binGrid"></div>
+
+  <div class="demo-note">
+  <i class="bi bi-info-circle"></i>
+  <strong>Automatic Monitoring:</strong>
+  Smart bin readings are generated by backend
+  virtual sensors every 4 hours and stored in
+  the database. This dashboard refreshes every
+  30 seconds. Collection alerts appear when
+  a bin reaches 50% capacity or higher.
+</div>
+
+</main>
+
+<footer>
+  © 2026 EcoWaste | Smart Waste Management Platform
+</footer>
+
+<script>
+const bins = [];
+
+const categoryStyles = {
+  organic: {
+    color: "#198754",
+    icon: "bi-flower1"
+  },
+  plastic: {
+    color: "#1674d1",
+    icon: "bi-recycle"
+  },
+  paper: {
+    color: "#829c86",
+    icon: "bi-file-earmark-text"
+  },
+  glass: {
+    color: "#d5a700",
+    icon: "bi-cup-straw"
+  },
+  metal: {
+    color: "#65717a",
+    icon: "bi-box-seam"
+  },
+  other: {
+    color: "#d9534f",
+    icon: "bi-trash3"
+  }
+};
+   
+
+const grid = document.getElementById("binGrid");
+const categoryFilter = document.getElementById("categoryFilter");
+const statusFilter = document.getElementById("statusFilter");
+
+function updateSummary() {
+  const total = bins.length;
+
+  const alerts = bins.filter(
+    b => b.level >= 50
+  ).length;
+
+  const average = total > 0
+    ? Math.round(
+        bins.reduce((sum, b) => sum + b.level, 0) / total
+      )
+    : 0;
+
+  document.getElementById("totalBins").textContent = total;
+
+  document.getElementById("normalBins").textContent = total - alerts;
+
+  document.getElementById("alertBins").textContent = alerts;
+
+  document.getElementById("averageFill").textContent = average + "%";
+}
+
+
+function renderBins(){
+  const category = categoryFilter.value;
+  const status = statusFilter.value;
+
+  const filtered = bins.filter(bin => {
+    const categoryMatch =
+      category === "all" || bin.name === category;
+
+    const binStatus = bin.level >= 50 ? "alert" : "normal";
+    const statusMatch =
+      status === "all" || binStatus === status;
+
+    return categoryMatch && statusMatch;
+  });
+
+  grid.innerHTML = "";
+
+  if(filtered.length === 0){
+    grid.innerHTML =
+      '<div class="col-12"><div class="alert alert-secondary">No bins match the selected filters.</div></div>';
+    return;
+  }
+
+  filtered.forEach(bin => {
+    const isAlert = bin.level >= 50;
+
+    const col = document.createElement("div");
+    col.className = "col-md-6 col-xl-4";
+
+    col.innerHTML = `
+      <div class="bin-card">
+        <div class="bin-icon"
+             style="background:${bin.color}18;color:${bin.color}">
+          <i class="bi ${bin.icon}"></i>
+        </div>
+
+        <h5>${bin.name} Waste Bin</h5>
+
+        <div class="bin-meta">
+          <div><i class="bi bi-upc-scan"></i>${bin.id}</div>
+          <div><i class="bi bi-geo-alt"></i>${bin.location}</div>
+        </div>
+
+        <div class="fill-row">
+          <span>Fill Level</span>
+          <span>${bin.level}%</span>
+        </div>
+
+        <div class="progress">
+          <div class="progress-bar"
+               role="progressbar"
+               aria-label="${bin.name} fill level"
+               aria-valuenow="${bin.level}"
+               aria-valuemin="0"
+               aria-valuemax="100"
+               style="width:${bin.level}%;background:${isAlert ? '#dc3545' : bin.color}">
+          </div>
+        </div>
+
+        <span class="status ${isAlert ? 'alert' : 'normal'}">
+          <i class="bi ${isAlert ? 'bi-exclamation-circle' : 'bi-check-circle'}"></i>
+          ${isAlert ? 'Collection Alert' : 'Normal'}
+        </span>
+      </div>
+    `;
+
+    grid.appendChild(col);
+  });
+}
+// Public Campus Smart Bin Map
+let campusMap = null;
+let binMarkerLayer = null;
+
+function updateCampusMap() {
+
+  if (typeof L === "undefined") return;
+
+  if (!campusMap) {
+
+    campusMap = L.map("diuMap").setView(
+      [23.8768, 90.3210], 17
+    );
+
+    const streetMap = L.tileLayer(
+      "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+      }
+    );
+
+    const satelliteMap = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      {
+        maxZoom: 19,
+        attribution: "Tiles &copy; Esri and imagery contributors"
+      }
+    );
+
+    satelliteMap.addTo(campusMap);
+
+    L.control.layers({
+      "Satellite View": satelliteMap,
+      "Street View": streetMap
+    }, null, {
+      position: "topright",
+      collapsed: false
+    }).addTo(campusMap);
+
+    L.control.scale({
+      position: "bottomleft"
+    }).addTo(campusMap);
+
+    binMarkerLayer = L.layerGroup().addTo(campusMap);
+  }
+
+  binMarkerLayer.clearLayers();
+
+  bins.forEach(bin => {
+
+    if (!Number.isFinite(bin.latitude) ||
+        !Number.isFinite(bin.longitude)) return;
+
+    const color =
+      bin.level >= 80 ? "#dc3545" :
+      bin.level >= 50 ? "#d39e00" :
+      "#198754";
+
+    const status =
+      bin.level >= 80 ? "Critical" :
+      bin.level >= 50 ? "Collection Needed" :
+      "Normal";
+
+    const binIcon = L.divIcon({
+      className: "smart-bin-marker",
+      html: `
+        <div style="
+          background:${color};
+          color:white;
+          border:2px solid white;
+          border-radius:10px;
+          padding:5px 8px;
+          text-align:center;
+          box-shadow:0 3px 10px rgba(0,0,0,0.5);
+          font-size:12px;
+          font-weight:bold;
+          white-space:nowrap;
+        ">
+          <i class="bi bi-trash3-fill"
+             style="font-size:22px;"></i>
+          <div>${bin.level}%</div>
+        </div>
+      `,
+      iconSize: [52, 58],
+      iconAnchor: [26, 29],
+      popupAnchor: [0, -30]
+    });
+
+    const marker = L.marker(
+      [bin.latitude, bin.longitude],
+      { icon: binIcon }
+    ).addTo(binMarkerLayer);
+
+    const details = document.createElement("div");
+
+    [
+      bin.id,
+      "Category: " + bin.name,
+      "Location: " + bin.location,
+      "Fill Level: " + bin.level + "%",
+      "Status: " + status,
+      "Mode: Automatic Monitoring"
+    ].forEach(line => {
+      const row = document.createElement("div");
+      row.textContent = line;
+      details.appendChild(row);
+    });
+
+    marker.bindPopup(details);
+
+    marker.bindTooltip(
+      bin.id + " | " + bin.level + "%",
+      { direction: "top" }
+    );
+
+  });
+}
+function refresh(){
+  updateSummary();
+  renderBins();
+  updateCampusMap();
+}
+
+categoryFilter.addEventListener("change",renderBins);
+statusFilter.addEventListener("change",renderBins);
+
+async function loadBins() {
+  try {
+    const response = await fetch("/api/bins");
+
+    if (!response.ok) {
+      throw new Error("Failed to load bins");
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data)) {
+      throw new Error("Invalid bin data");
+    }
+
+    bins.splice(
+      0,
+      bins.length,
+      ...data.map(bin => {
+        const style =
+          categoryStyles[bin.category] ||
+          categoryStyles.other;
+
+        return {
+          id: bin.bin_code,
+          name: bin.category.charAt(0).toUpperCase()
+                + bin.category.slice(1),
+          location: bin.location,
+          level: Number(bin.fill_level),
+          latitude: bin.latitude == null
+            ? null : Number(bin.latitude),
+          longitude: bin.longitude == null
+            ? null : Number(bin.longitude),
+          color: style.color,
+          icon: style.icon
+        };
+      })
+    );
+
+    refresh();
+
+  } catch (error) {
+    console.error("Bin Loading Error:", error);
+    grid.textContent = "Unable to load smart bin readings.";
+  }
+}
+
+document.getElementById("simulateBtn")
+  .addEventListener("click", loadBins);
+
+loadBins();
+
+setInterval(loadBins, 30000);
+
+</script>
+
+</body>
+</html>

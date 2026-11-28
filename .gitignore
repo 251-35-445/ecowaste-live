@@ -1,0 +1,13 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+backend/uploads/
+backend/create_collectors.py
+*.sql
+*.log
+*.zip
+*.pdf
+.vscode/

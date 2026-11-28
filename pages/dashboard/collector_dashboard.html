@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoWaste | Collector Dashboard</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{--green:#07834e;--dark:#103c2c;--bg:#f3f8f5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--dark)}
+a{text-decoration:none}
+.sidebar{position:fixed;top:0;bottom:0;left:0;width:245px;background:linear-gradient(180deg,#103c2c,#075436);padding:25px 15px;z-index:10}
+.logo{display:block;color:white;font-size:24px;font-weight:800;margin-bottom:35px}
+.logo i{color:#73e4a4}
+.menu-label{color:#9fc8b0;font-size:10px;letter-spacing:2px;margin:20px 12px}
+.menu-link{display:block;padding:13px 15px;border-radius:10px;color:#dcefe3;font-size:13px;margin-bottom:5px}
+.menu-link:hover,.menu-link.active{background:#1d7650;color:white}
+.menu-link i{margin-right:12px}
+.main{margin-left:245px;padding:28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:10px}
+.topbar h4{font-weight:800;margin:0}
+.subtitle{color:#73867b;font-size:12px}
+.hero{background:linear-gradient(110deg,#103c2c,#07834e);color:white;padding:30px;border-radius:17px}
+.hero h2{font-size:25px;font-weight:800}
+.hero p{font-size:13px;color:#d6f3e2;margin:0}
+.section-title{font-size:16px;font-weight:800;margin:28px 0 16px}
+.stat,.panel{background:white;border:1px solid #e5eee7;border-radius:15px;box-shadow:0 5px 20px #103c2c09}
+.stat{padding:22px;height:100%}
+.stat i{font-size:25px;color:var(--green)}
+.stat h3{font-weight:800;margin:12px 0 5px}
+.stat p{font-size:12px;color:#73867b;margin:0}
+.panel{padding:22px}
+.table{font-size:12px}
+.table th{background:#f3f8f5}
+.table td,.table th{padding:12px;vertical-align:middle}
+.status{display:inline-block;border-radius:20px;padding:6px 10px;font-size:11px;font-weight:700}
+.pending{background:#fff0d5;color:#996600}
+.progress-status{background:#e1ecff;color:#1957a5}
+.completed{background:#e1f5e9;color:#087c47}
+.btn-green{background:var(--green);border:0;border-radius:8px;color:white;padding:10px 15px;font-size:12px;font-weight:700}
+.btn-green:hover{background:#05663d;color:white}
+.btn-green:disabled{opacity:.55}
+.mobile-menu{display:none}
+@media(max-width:991px){
+.sidebar{transform:translateX(-100%);transition:.3s}
+.sidebar.show{transform:translateX(0)}
+.main{margin-left:0;padding:17px}
+.mobile-menu{display:inline-flex}
+}
+</style>
+<!-- Leaflet Campus Map CSS -->
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<!-- Leaflet Campus Map JavaScript -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- MapLibre 3D Campus Map CSS -->
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"
+/>
+
+<!-- MapLibre 3D Campus Map JavaScript -->
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+</head>
+
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <a href="../../index.html" class="logo">
+    <i class="bi bi-recycle"></i> EcoWaste
+  </a>
+
+  <div class="menu-label">COLLECTOR MENU</div>
+  <a href="#overview" class="menu-link active">
+    <i class="bi bi-grid"></i> Overview
+  </a>
+  <a href="#tasks" class="menu-link">
+    <i class="bi bi-truck"></i> Assigned Tasks
+  </a>
+  <a href="#verification" class="menu-link">
+    <i class="bi bi-qr-code-scan"></i> Verify Collection
+  </a>
+  <a href="#history" class="menu-link">
+    <i class="bi bi-clock-history"></i> Collection History
+  </a>
+
+  <div class="menu-label">ACCOUNT</div>
+  <a href="/logout" class="menu-link">
+    <i class="bi bi-box-arrow-right"></i> Logout
+  </a>
+</aside>
+
+<main class="main" id="overview">
+
+  <div class="topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="btn btn-light mobile-menu" id="menuBtn"
+              aria-label="Toggle menu">
+        <i class="bi bi-list"></i>
+      </button>
+      <div>
+        <h4>Collector Dashboard</h4>
+        <span class="subtitle">Manage assigned waste collection tasks.</span>
+      </div>
+    </div>
+    <span class="badge text-bg-success">Collector Account</span>
+  </div>
+
+  <div class="hero">
+    <h2>Welcome, Collector!</h2>
+    <p>Track your assigned bins, verify collection and submit proof.</p>
+  </div>
+
+<p class="subtitle mt-3">
+  Track real-time assigned tasks, monitor collection progress,
+  and view completed collection history.
+</p>
+
+  <h5 class="section-title">Collection Overview</h5>
+  <div class="row g-3">
+    <div class="col-sm-4">
+      <div class="stat">
+        <i class="bi bi-list-task"></i>
+        <h3 id="assignedCount">0</h3>
+        <p>Total Assigned Tasks</p>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="stat">
+        <i class="bi bi-hourglass-split"></i>
+        <h3 id="pendingCount">0</h3>
+        <p>Pending / In Progress</p>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="stat">
+        <i class="bi bi-check-circle"></i>
+        <h3 id="completedCount">0</h3>
+        <p>Completed Tasks</p>
+      </div>
+    </div>
+  </div>
+
+  <section id="tasks">
+    <h5 class="section-title">Assigned Collection Tasks</h5>
+    <div class="panel table-responsive">
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>Task ID</th>
+            <th>Bin ID</th>
+            <th>Category</th>
+            <th>Location</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="taskTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="verification">
+    <h5 class="section-title">Verify Collection</h5>
+    <div class="panel">
+      <h5 class="fw-bold mb-3">QR Verification & Photo Proof</h5>
+      <form id="verifyForm">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Select Task</label>
+            <select id="taskSelect" class="form-select" required></select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Bin QR Code Value</label>
+            <input id="qrValue" class="form-control"
+                   placeholder="Enter value from bin QR code" required>
+            <div class="form-text">
+              QR camera scanning will be added later.
+              This demo verifies a manually entered code.
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Collection Proof Photo</label>
+            <input type="file" id="proofPhoto"
+                   class="form-control" accept="image/*" required>
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn-green">
+              <i class="bi bi-check-circle"></i>
+              Complete Collection
+            </button>
+          </div>
+        </div>
+      </form>
+      <div id="message" class="mt-3" role="status"></div>
+    </div>
+  </section>
+
+  <section id="history">
+    <h5 class="section-title">Collection History</h5>
+    <div class="panel table-responsive">
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>Task ID</th>
+            <th>Bin ID</th>
+            <th>Completed At</th>
+            <th>Proof Photo</th>
+          </tr>
+        </thead>
+        <tbody id="historyTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="text-center subtitle mt-4">
+    © 2026 EcoWaste | Collector Dashboard
+  </p>
+  <!-- Collector Smart Campus Map -->
+<section id="collector-campus-map" class="mt-4">
+
+  <div class="panel">
+
+    <h4 class="mb-2">
+      <i class="bi bi-geo-alt-fill"></i>
+      Smart Campus Navigation
+    </h4>
+
+    <p class="text-muted">
+      Locate assigned smart bins and plan your collection route.
+    </p>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+
+      <button id="collectorLocationBtn"
+              class="btn btn-success">
+        My Location
+      </button>
+
+      <button id="collectorRouteBtn"
+              class="btn btn-primary">
+        Generate Collection Route
+      </button>
+
+      <button id="collector3DBtn"
+              class="btn btn-dark">
+        3D Campus View
+      </button>
+
+    </div>
+
+    <!-- 2D Campus Map -->
+<div id="collectorMap"
+     style="height: 450px;
+            width: 100%;
+            border-radius: 12px;
+            border: 1px solid #ddd;">
+</div>
+
+<!-- 3D Campus Map -->
+<div id="collector3DMap"
+     style="display: none;
+            height: 450px;
+            width: 100%;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            overflow: hidden;">
+</div>
+
+<!-- 3D Map Information -->
+<div id="collector3DInfo"
+     class="alert alert-info mt-3"
+     style="display: none;">
+
+  <strong>3D Campus Navigation</strong>
+
+  <div>
+    Rotate, zoom and tilt the map to explore
+    the campus and assigned collection points.
+  </div>
+
+  <small>
+    Building visualization depends on available map data.
+  </small>
+
+</div>
+
+
+    <div class="d-flex flex-wrap gap-3 mt-3">
+      <span>🟢 Normal: 0–49%</span>
+      <span>🟡 Alert: 50–79%</span>
+      <span>🔴 Critical: 80–100%</span>
+    </div>
+
+    <div id="collectorRouteInfo"
+         class="mt-3 text-muted">
+      Collection route not generated yet.
+    </div>
+
+  </div>
+
+</section>
+
+</main>
+
+<script>
+const tasks = [];
+
+const taskTable = document.getElementById("taskTable");
+const taskSelect = document.getElementById("taskSelect");
+const historyTable = document.getElementById("historyTable");
+
+function render(){
+  taskTable.innerHTML = "";
+  taskSelect.innerHTML = "";
+  historyTable.innerHTML = "";
+
+  document.getElementById("assignedCount").textContent = tasks.length;
+  document.getElementById("pendingCount").textContent =
+    tasks.filter(t => t.status !== "Completed").length;
+  document.getElementById("completedCount").textContent =
+    tasks.filter(t => t.status === "Completed").length;
+
+  tasks.forEach(task => {
+    const badgeClass =
+      task.status === "Completed" ? "completed" :
+      task.status === "In Progress" ? "progress-status" : "pending";
+
+taskTable.innerHTML += `
+      <tr>
+        <td>${task.id}</td>
+        <td>${task.binId}</td>
+        <td>${task.category}</td>
+        <td>${task.location}</td>
+        <td><span class="status ${badgeClass}">${task.status}</span></td>
+        <td>
+          ${task.status === "Pending"
+            ? '<button class="btn-green" onclick="startTask(&quot;' + task.id + '&quot;)">Start Task</button>'
+            : task.status === "In Progress"
+              ? '<a href="#verification" class="btn btn-sm btn-outline-success">Verify</a>'
+              : "Completed"}
+        </td>
+      </tr>`;
+
+    if(task.status === "In Progress"){
+      const option = document.createElement("option");
+      option.value = task.id;
+      option.textContent = task.id + " - " + task.binId;
+      taskSelect.appendChild(option);
+    }
+
+    if(task.status === "Completed"){
+      historyTable.innerHTML += `
+        <tr>
+          <td>${task.id}</td>
+          <td>${task.binId}</td>
+          <td>${task.completedAt ? new Date(task.completedAt).toLocaleString("en-GB", { timeZone: "Asia/Dhaka" }) : "N/A"}</td>
+          <td>${task.proofName
+    ? `<a href="/api/collector/tasks/${Number(task.id.replace("TASK-", ""))}/photo"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-sm btn-outline-success">
+          View Photo
+       </a>`
+    : "No Photo"}
+</td>
+
+        </tr>`;
+    }
+  });
+
+  if(taskSelect.options.length === 0){
+    taskSelect.innerHTML = '<option value="">No tasks in progress</option>';
+  }
+  if(!tasks.some(t => t.status === "Completed")){
+    historyTable.innerHTML =
+      '<tr><td colspan="4" class="text-center text-muted">No completed tasks yet.</td></tr>';
+  }
+}
+
+async function startTask(id) {
+  const task = tasks.find(t => t.id === id);
+
+  if (!task || task.status !== "Pending") {
+    return;
+  }
+
+  const numericTaskId = Number(id.replace("TASK-", ""));
+
+  try {
+    const response = await fetch(
+      "/api/collector/tasks/" + numericTaskId + "/start",
+      {
+        method: "PATCH"
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Failed to start task");
+    }
+
+    task.status = "In Progress";
+    render();
+
+    document.getElementById("verification").scrollIntoView({
+      behavior: "smooth"
+    });
+
+    alert("Task started successfully!");
+
+  } catch (error) {
+    console.error("Start Task Error:", error);
+    alert("Error: " + error.message);
+  }
+}
+
+
+document.getElementById("verifyForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const task = tasks.find(t => t.id === taskSelect.value);
+  const enteredQR = document.getElementById("qrValue").value.trim();
+  const photo = document.getElementById("proofPhoto").files[0];
+  const message = document.getElementById("message");
+  const submitButton = this.querySelector('button[type="submit"]');
+
+  if (!task || task.status !== "In Progress") {
+    message.textContent = "Start a task first.";
+    return;
+  }
+
+  if (!photo || !photo.type.startsWith("image/")) {
+    message.textContent = "Please select a valid image.";
+    return;
+  }
+
+  const numericTaskId = Number(task.id.replace("TASK-", ""));
+  const formData = new FormData();
+
+  formData.append("qr_value", enteredQR);
+  formData.append("proof_photo", photo);
+
+  submitButton.disabled = true;
+  message.textContent = "Verifying collection...";
+
+  try {
+    const response = await fetch(
+      "/api/collector/tasks/" + numericTaskId + "/verify",
+      {
+        method: "POST",
+        body: formData
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Verification failed");
+    }
+
+    message.textContent = "Collection verified and completed successfully!";
+
+    this.reset();
+    await loadCollectorTasks();
+
+  } catch (error) {
+    console.error("Verification Error:", error);
+    message.textContent = "Error: " + error.message;
+
+  } finally {
+    submitButton.disabled = false;
+  }
+})
+
+document.getElementById("menuBtn").addEventListener("click",()=>{
+  document.getElementById("sidebar").classList.toggle("show");
+});
+const collectorSidebarLinks = document.querySelectorAll(
+  "#sidebar a[href^='#']"
+);
+
+function updateCollectorSidebar() {
+  const currentSection = window.location.hash || "#overview";
+
+  collectorSidebarLinks.forEach(link => {
+    link.classList.toggle(
+      "active",
+      link.getAttribute("href") === currentSection
+    );
+  });
+}
+
+collectorSidebarLinks.forEach(link => {
+  link.addEventListener("click", () => {
+    document.getElementById("sidebar").classList.remove("show");
+  });
+});
+
+window.addEventListener("hashchange", updateCollectorSidebar);
+
+updateCollectorSidebar();
+async function loadCollectorTasks() {
+  try {
+    const response = await fetch("/api/collector/tasks");
+
+    if (!response.ok) {
+      throw new Error("Failed to load collector tasks");
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data)) {
+      throw new Error("Invalid tasks data");
+    }
+
+    tasks.splice(
+      0,
+      tasks.length,
+      ...data.map(task => ({
+        id: "TASK-" + String(task.id).padStart(3, "0"),
+        binId: task.bin_code,
+        category: task.category || "Unknown",
+        location: task.location || "Unknown",
+        latitude: task.latitude == null
+          ? null : Number(task.latitude),
+        longitude: task.longitude == null
+          ? null : Number(task.longitude),
+fillLevel: Number(task.fill_level || 0),
+        status: task.status === "completed"
+          ? "Completed"
+          : task.status === "in_progress"
+            ? "In Progress"
+            : "Pending",
+        qr: "ECOWASTE-" + task.bin_code,
+        completedAt: task.completed_at || null,
+        proofName: task.proof_photo || null
+      }))
+    );
+
+   render();
+    updateCollectorBinMarkers();
+    updateCollector3DBinMarkers();
+  if (collectorRouteLayer && collectorCurrentLocation) {
+  generateCollectorRoute();
+}
+  } catch (error) {
+    console.error("Collector Tasks Error:", error);
+    alert("Could not load collector tasks from database.");
+  }
+}
+
+loadCollectorTasks();
+// Collector Campus Map
+let collectorCampusMap = null;
+let collectorBinLayer = null;
+
+function initCollectorCampusMap() {
+
+  if (collectorCampusMap) return;
+
+  if (typeof L === "undefined") {
+    console.error("Leaflet library not loaded.");
+    return;
+  }
+
+  collectorCampusMap = L.map("collectorMap").setView(
+    [23.8768, 90.3210], 17
+  );
+
+  const collectorStreetMap = L.tileLayer(
+    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors"
+    }
+  );
+
+  const collectorSatelliteMap = L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {
+      maxZoom: 19,
+      attribution: "Tiles &copy; Esri and imagery contributors"
+    }
+  );
+
+  collectorSatelliteMap.addTo(collectorCampusMap);
+
+  L.control.layers({
+    "Satellite View": collectorSatelliteMap,
+    "Street View": collectorStreetMap
+  }, null, {
+    position: "topright",
+    collapsed: false
+  }).addTo(collectorCampusMap);
+
+  L.control.scale({
+    position: "bottomleft"
+  }).addTo(collectorCampusMap);
+
+  collectorBinLayer = L.layerGroup()
+    .addTo(collectorCampusMap);
+
+  setTimeout(() => {
+    collectorCampusMap.invalidateSize();
+  }, 300);
+}
+
+initCollectorCampusMap();
+// Display assigned smart bins
+function updateCollectorBinMarkers() {
+
+  if (!collectorCampusMap || !collectorBinLayer) {
+    return;
+  }
+
+  collectorBinLayer.clearLayers();
+
+  const activeTasks = tasks.filter(task =>
+    task.status === "Pending" ||
+    task.status === "In Progress"
+  );
+
+  activeTasks.forEach(task => {
+
+    if (
+      !Number.isFinite(task.latitude) ||
+      !Number.isFinite(task.longitude)
+    ) return;
+
+    const level = task.fillLevel;
+
+    const color =
+      level >= 80 ? "#dc3545" :
+      level >= 50 ? "#d39e00" :
+      "#198754";
+
+    const binIcon = L.divIcon({
+      className: "collector-bin-marker",
+      html: `
+        <div style="
+          background:${color};
+          color:white;
+          border:2px solid white;
+          border-radius:10px;
+          padding:6px;
+          text-align:center;
+          box-shadow:0 3px 10px rgba(0,0,0,0.4);
+          font-size:12px;
+          font-weight:bold;
+        ">
+          <i class="bi bi-trash3-fill"
+             style="font-size:22px;"></i>
+          <div>${level}%</div>
+        </div>
+      `,
+      iconSize: [52, 58],
+      iconAnchor: [26, 29],
+      popupAnchor: [0, -30]
+    });
+
+    const marker = L.marker(
+      [task.latitude, task.longitude],
+      { icon: binIcon }
+    ).addTo(collectorBinLayer);
+
+    const popup = document.createElement("div");
+
+    const details = [
+      task.binId,
+      "Task: " + task.id,
+      "Category: " + task.category,
+      "Location: " + task.location,
+      "Fill Level: " + level + "%",
+      "Status: " + task.status
+    ];
+
+    details.forEach((value, index) => {
+      const line = document.createElement(
+        index === 0 ? "strong" : "div"
+      );
+
+      line.textContent = value;
+      popup.appendChild(line);
+    });
+
+    marker.bindPopup(popup);
+
+    const tooltip = document.createElement("span");
+    tooltip.textContent = task.binId + " | " + level + "%";
+
+    marker.bindTooltip(tooltip, {
+      direction: "top"
+    });
+
+  });
+}
+// Collector Live GPS Location
+let collectorCurrentLocation = null;
+let collectorLocationMarker = null;
+let collectorAccuracyCircle = null;
+let collectorGPSWatch = null;
+
+document.getElementById("collectorLocationBtn")
+  .addEventListener("click", function () {
+
+    if (!collectorCampusMap) {
+      alert("Campus map is not ready.");
+      return;
+    }
+
+    if (!navigator.geolocation) {
+      alert("GPS is not supported by your browser.");
+      return;
+    }
+
+    if (collectorGPSWatch !== null) {
+      navigator.geolocation.clearWatch(collectorGPSWatch);
+    }
+
+    document.getElementById("collectorRouteInfo")
+      .textContent = "Finding your location...";
+
+    collectorGPSWatch = navigator.geolocation.watchPosition(
+
+      function (position) {
+
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        const accuracy = position.coords.accuracy;
+
+        const firstLocation = collectorCurrentLocation === null;
+
+        collectorCurrentLocation = [lat, lng];
+        updateCollector3DLocation();
+
+if (firstLocation && collector3DActive && collector3DMap) {
+  collector3DMap.flyTo({
+    center: [lng, lat],
+    zoom: 17,
+    pitch: 60
+  });
+}
+        if (collectorLocationMarker) {
+          collectorLocationMarker.setLatLng([lat, lng]);
+        } else {
+          collectorLocationMarker = L.circleMarker(
+            [lat, lng],
+            {
+              radius: 9,
+              color: "#ffffff",
+              weight: 3,
+              fillColor: "#2563eb",
+              fillOpacity: 1
+            }
+          ).addTo(collectorCampusMap);
+
+          collectorLocationMarker.bindPopup(
+            "Your Current Location"
+          );
+        }
+
+        if (collectorAccuracyCircle) {
+          collectorAccuracyCircle.setLatLng([lat, lng]);
+          collectorAccuracyCircle.setRadius(accuracy);
+        } else {
+          collectorAccuracyCircle = L.circle(
+            [lat, lng],
+            {
+              radius: accuracy,
+              color: "#2563eb",
+              fillOpacity: 0.12,
+              weight: 1
+            }
+          ).addTo(collectorCampusMap);
+        }
+
+        if (firstLocation) {
+          collectorCampusMap.setView([lat, lng], 17);
+        }
+
+       if (!collectorRouteLayer) {
+  document.getElementById("collectorRouteInfo")
+    .textContent =
+      "GPS active | Accuracy: " +
+      Math.round(accuracy) + " meters";
+}
+      },
+
+      function (error) {
+        document.getElementById("collectorRouteInfo")
+          .textContent = "Location unavailable: " + error.message;
+      },
+
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 5000
+      }
+
+    );
+
+  });
+
+window.addEventListener("pagehide", function () {
+  if (collectorGPSWatch !== null) {
+    navigator.geolocation.clearWatch(collectorGPSWatch);
+    collectorGPSWatch = null;
+  }
+});
+// Smart Collection Route
+let collectorRouteLayer = null;
+
+function generateCollectorRoute() {
+
+  if (!collectorCampusMap) {
+    alert("Campus map is not ready.");
+    return;
+  }
+
+  if (collectorRouteLayer) {
+    collectorRouteLayer.clearLayers();
+  } else {
+    collectorRouteLayer = L.layerGroup()
+      .addTo(collectorCampusMap);
+  }
+
+  const remainingTasks = tasks.filter(task =>
+    (task.status === "Pending" ||
+     task.status === "In Progress") &&
+    Number.isFinite(task.latitude) &&
+    Number.isFinite(task.longitude)
+  );
+
+  const routeInfo = document.getElementById(
+    "collectorRouteInfo"
+  );
+
+  if (remainingTasks.length === 0) {
+
+  collector3DRoutePoints = [];
+  updateCollector3DRoute();
+
+  routeInfo.textContent =
+    "No active collection tasks with GPS coordinates.";
+
+  return;
+}
+
+  if (!collectorCurrentLocation) {
+    alert("Please click My Location first.");
+    return;
+  }
+
+  let currentPoint = L.latLng(
+    collectorCurrentLocation
+  );
+
+  const routePoints = [currentPoint];
+  const orderedTasks = [];
+
+  let totalDistance = 0;
+
+  while (remainingTasks.length > 0) {
+
+    let nearestIndex = 0;
+    let nearestDistance = Infinity;
+
+    remainingTasks.forEach((task, index) => {
+
+      const distance = currentPoint.distanceTo(
+        L.latLng(task.latitude, task.longitude)
+      );
+
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestIndex = index;
+      }
+
+    });
+
+    const nextTask = remainingTasks.splice(
+      nearestIndex, 1
+    )[0];
+
+    totalDistance += nearestDistance;
+
+    currentPoint = L.latLng(
+      nextTask.latitude,
+      nextTask.longitude
+    );
+
+    routePoints.push(currentPoint);
+    orderedTasks.push(nextTask);
+
+    const routeNumber = L.divIcon({
+      className: "collector-route-number",
+      html: `
+        <div style="
+          background:#2563eb;
+          color:white;
+          border:2px solid white;
+          border-radius:50%;
+          width:28px;
+          height:28px;
+          line-height:24px;
+          text-align:center;
+          font-weight:bold;
+        ">
+          ${orderedTasks.length}
+        </div>
+      `,
+      iconSize: [28, 28],
+      iconAnchor: [14, 45]
+    });
+
+    L.marker(currentPoint, {
+      icon: routeNumber,
+      interactive: false
+    }).addTo(collectorRouteLayer);
+
+  }
+collector3DRoutePoints = routePoints.map(point => [
+  point.lng,
+  point.lat
+]);
+
+updateCollector3DRoute();
+  const routeLine = L.polyline(routePoints, {
+    color: "#2563eb",
+    weight: 5,
+    opacity: 0.85,
+    dashArray: "10, 8"
+  }).addTo(collectorRouteLayer);
+
+  collectorCampusMap.fitBounds(
+    routeLine.getBounds(),
+    {
+      padding: [50, 50],
+      maxZoom: 18
+    }
+  );
+
+  const distanceKm = totalDistance / 1000;
+
+  const estimatedMinutes = Math.ceil(
+    (distanceKm / 4) * 60
+  );
+
+  routeInfo.replaceChildren();
+
+  const summary = document.createElement("strong");
+
+  summary.textContent =
+    "Assigned Bins: " + orderedTasks.length +
+    " | Direct Distance: " +
+    distanceKm.toFixed(2) + " km" +
+    " | Approx. Time: " +
+    estimatedMinutes + " min";
+
+  routeInfo.appendChild(summary);
+
+  const routeList = document.createElement("ol");
+  routeList.style.marginTop = "10px";
+
+  orderedTasks.forEach(task => {
+
+    const item = document.createElement("li");
+
+    item.textContent =
+      task.binId + " - " +
+      task.location + " (" +
+      task.fillLevel + "%)";
+
+    routeList.appendChild(item);
+
+  });
+
+  routeInfo.appendChild(routeList);
+
+  const note = document.createElement("small");
+
+  note.textContent =
+    "Suggested collection sequence. " +
+    "Actual walking distance and time may vary.";
+
+  routeInfo.appendChild(note);
+}
+
+document.getElementById("collectorRouteBtn")
+  .addEventListener("click", generateCollectorRoute);
+// Collector 3D Campus Map
+let collector3DMap = null;
+let collector3DActive = false;
+
+function initCollector3DMap() {
+
+  if (collector3DMap) return;
+
+  collector3DMap = new maplibregl.Map({
+
+    container: "collector3DMap",
+
+    style: {
+      version: 8,
+
+      sources: {
+        satellite: {
+          type: "raster",
+          tiles: [
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+          ],
+          tileSize: 256,
+          maxzoom: 19,
+          attribution: "Tiles © Esri and imagery contributors"
+        }
+      },
+
+      layers: [
+        {
+          id: "satellite-layer",
+          type: "raster",
+          source: "satellite"
+        }
+      ]
+    },
+center: collectorCurrentLocation
+  ? [
+      collectorCurrentLocation[1],
+      collectorCurrentLocation[0]
+    ]
+  : [90.3210, 23.8768],
+
+    zoom: 17,
+    pitch: 60,
+    bearing: -25,
+    maxPitch: 85
+
+  });
+
+  collector3DMap.addControl(
+    new maplibregl.NavigationControl({
+      visualizePitch: true
+    }),
+    "top-right"
+  );
+
+  collector3DMap.addControl(
+    new maplibregl.ScaleControl(),
+    "bottom-left"
+  );
+
+  collector3DMap.on("load", function () {
+  addCollector3DBuildings();
+  updateCollector3DBinMarkers();
+  updateCollector3DLocation();
+  updateCollector3DRoute();
+});
+
+}
+
+// Simulated 3D Campus Buildings
+function addCollector3DBuildings() {
+
+  if (!collector3DMap) return;
+
+  if (collector3DMap.getSource("campus-buildings")) {
+    return;
+  }
+
+  const buildings = [
+    [90.3207, 23.8770, 18],
+    [90.3213, 23.8771, 24],
+    [90.3206, 23.8765, 15],
+    [90.3214, 23.8765, 21],
+    [90.3210, 23.8762, 12]
+  ];
+
+  const features = buildings.map((building, index) => {
+
+    const lng = building[0];
+    const lat = building[1];
+
+    const width = 0.00012;
+    const depth = 0.00009;
+
+    return {
+      type: "Feature",
+
+      properties: {
+        name: "Demo Building " + (index + 1),
+        height: building[2]
+      },
+
+      geometry: {
+        type: "Polygon",
+
+        coordinates: [[
+          [lng - width, lat - depth],
+          [lng + width, lat - depth],
+          [lng + width, lat + depth],
+          [lng - width, lat + depth],
+          [lng - width, lat - depth]
+        ]]
+      }
+    };
+  });
+
+  collector3DMap.addSource("campus-buildings", {
+    type: "geojson",
+    data: {
+      type: "FeatureCollection",
+      features: features
+    }
+  });
+
+  collector3DMap.addLayer({
+    id: "campus-3d-buildings",
+    type: "fill-extrusion",
+    source: "campus-buildings",
+
+    paint: {
+      "fill-extrusion-color": "#d9e2ec",
+      "fill-extrusion-height": ["get", "height"],
+      "fill-extrusion-base": 0,
+      "fill-extrusion-opacity": 0.9
+    }
+  });
+
+  document.getElementById("collector3DInfo")
+    .textContent =
+      "Demo 3D Campus View — Building locations, " +
+      "shapes and heights are simulated.";
+}
+// Switch between 2D and 3D
+document.getElementById("collector3DBtn")
+  .addEventListener("click", function () {
+
+    const map2D = document.getElementById("collectorMap");
+    const map3D = document.getElementById("collector3DMap");
+    const info3D = document.getElementById("collector3DInfo");
+
+    if (!collector3DActive) {
+
+      if (typeof maplibregl === "undefined") {
+        alert("3D Map library could not be loaded.");
+        return;
+      }
+
+      map2D.style.display = "none";
+      map3D.style.display = "block";
+      info3D.style.display = "block";
+
+      try {
+        initCollector3DMap();
+      } catch (error) {
+        console.error("3D Map Error:", error);
+
+        map2D.style.display = "block";
+        map3D.style.display = "none";
+        info3D.style.display = "none";
+
+        collectorCampusMap.invalidateSize();
+
+        alert("3D Map is unavailable on this device.");
+        return;
+      }
+
+      collector3DActive = true;
+      this.textContent = "Back to 2D Map";
+
+      setTimeout(() => {
+
+  collector3DMap.resize();
+
+  updateCollector3DBinMarkers();
+  updateCollector3DLocation();
+  updateCollector3DRoute();
+
+}, 200);
+
+    } else {
+
+      map3D.style.display = "none";
+      info3D.style.display = "none";
+      map2D.style.display = "block";
+
+      collector3DActive = false;
+      this.textContent = "3D Campus View";
+
+      setTimeout(() => {
+        collectorCampusMap.invalidateSize();
+      }, 200);
+
+    }
+
+  });
+// 3D Assigned Smart Bin Markers
+let collector3DBinMarkers = [];
+
+function updateCollector3DBinMarkers() {
+
+  if (!collector3DMap) return;
+
+  collector3DBinMarkers.forEach(marker => {
+    marker.remove();
+  });
+
+  collector3DBinMarkers = [];
+
+  const activeTasks = tasks.filter(task =>
+    (task.status === "Pending" ||
+     task.status === "In Progress") &&
+    Number.isFinite(task.latitude) &&
+    Number.isFinite(task.longitude)
+  );
+
+  activeTasks.forEach(task => {
+
+    const level = task.fillLevel;
+
+    const color =
+      level >= 80 ? "#dc3545" :
+      level >= 50 ? "#d39e00" :
+      "#198754";
+
+    const element = document.createElement("div");
+
+    element.style.cssText = `
+      background: ${color};
+      color: white;
+      border: 2px solid white;
+      border-radius: 10px;
+      padding: 7px;
+      min-width: 55px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    `;
+
+    const icon = document.createElement("i");
+
+    icon.className = "bi bi-trash3-fill";
+    icon.style.fontSize = "22px";
+
+    element.appendChild(icon);
+
+    const percentage = document.createElement("div");
+    percentage.textContent = level + "%";
+
+    element.appendChild(percentage);
+
+    const popupContent = document.createElement("div");
+
+    popupContent.style.color = "#212529";
+
+    const details = [
+      task.binId,
+      "Task: " + task.id,
+      "Category: " + task.category,
+      "Location: " + task.location,
+      "Fill Level: " + level + "%",
+      "Status: " + task.status
+    ];
+
+    details.forEach((value, index) => {
+
+      const line = document.createElement(
+        index === 0 ? "strong" : "div"
+      );
+
+      line.textContent = value;
+      popupContent.appendChild(line);
+
+    });
+
+    const popup = new maplibregl.Popup({
+      offset: 30
+    }).setDOMContent(popupContent);
+
+    const marker = new maplibregl.Marker({
+      element: element,
+      anchor: "bottom"
+    })
+      .setLngLat([
+        task.longitude,
+        task.latitude
+      ])
+      .setPopup(popup)
+      .addTo(collector3DMap);
+
+    collector3DBinMarkers.push(marker);
+
+  });
+
+}
+// 3D Live GPS Location
+let collector3DLocationMarker = null;
+
+function updateCollector3DLocation() {
+
+  if (!collector3DMap || !collectorCurrentLocation) {
+    return;
+  }
+
+  const lat = collectorCurrentLocation[0];
+  const lng = collectorCurrentLocation[1];
+
+  if (collector3DLocationMarker) {
+
+    collector3DLocationMarker.setLngLat([lng, lat]);
+
+  } else {
+
+    const element = document.createElement("div");
+
+    element.style.cssText = `
+      width: 20px;
+      height: 20px;
+      background: #2563eb;
+      border: 3px solid white;
+      border-radius: 50%;
+      box-shadow: 0 0 0 12px rgba(37,99,235,0.2);
+      cursor: pointer;
+    `;
+
+    collector3DLocationMarker = new maplibregl.Marker({
+      element: element,
+      anchor: "center"
+    })
+      .setLngLat([lng, lat])
+      .setPopup(
+        new maplibregl.Popup({
+          offset: 20
+        }).setText("Your Current Location")
+      )
+      .addTo(collector3DMap);
+
+  }
+
+}
+// 3D Collection Route
+let collector3DRoutePoints = [];
+
+function updateCollector3DRoute() {
+
+  if (!collector3DMap ||
+      !collector3DMap.isStyleLoaded()) return;
+
+  const routeData = {
+    type: "FeatureCollection",
+    features: collector3DRoutePoints.length >= 2
+      ? [{
+          type: "Feature",
+          properties: {},
+          geometry: {
+            type: "LineString",
+            coordinates: collector3DRoutePoints
+          }
+        }]
+      : []
+  };
+
+  const source = collector3DMap.getSource(
+    "collector-3d-route"
+  );
+
+  if (source) {
+    source.setData(routeData);
+  } else {
+
+    collector3DMap.addSource("collector-3d-route", {
+      type: "geojson",
+      data: routeData
+    });
+
+    collector3DMap.addLayer({
+      id: "collector-3d-route-line",
+      type: "line",
+      source: "collector-3d-route",
+
+      layout: {
+        "line-join": "round",
+        "line-cap": "round"
+      },
+
+      paint: {
+        "line-color": "#2563eb",
+        "line-width": 6,
+        "line-opacity": 0.95,
+        "line-dasharray": [2, 1]
+      }
+    });
+  }
+
+  if (
+    collector3DActive &&
+    collector3DRoutePoints.length >= 2
+  ) {
+
+    const bounds = new maplibregl.LngLatBounds();
+
+    collector3DRoutePoints.forEach(point => {
+      bounds.extend(point);
+    });
+
+    collector3DMap.fitBounds(bounds, {
+      padding: 60,
+      maxZoom: 18,
+      duration: 1000,
+      pitch: 60
+    });
+
+  }
+}
+
+</script>
+</body>
+</html>

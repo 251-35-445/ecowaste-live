@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoWaste | User Dashboard</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --green:#07834e;
+  --dark:#103c2c;
+  --mint:#eaf7ef;
+  --bg:#f3f8f5;
+  --text:#233e30;
+  --muted:#73867b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+}
+a{text-decoration:none}
+.sidebar{
+  position:fixed;
+  top:0;left:0;bottom:0;
+  width:245px;
+  background:linear-gradient(180deg,#103c2c,#075436);
+  color:white;
+  padding:24px 15px;
+  overflow-y:auto;
+  z-index:1000;
+}
+.logo{
+  font-size:24px;
+  font-weight:800;
+  color:white;
+  display:block;
+  margin-bottom:38px;
+}
+.logo i{color:#73e4a4}
+.menu-label{
+  color:#9fc8b0;
+  font-size:10px;
+  letter-spacing:2px;
+  margin:22px 12px 12px;
+}
+.sidebar a.menu-link{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:13px 15px;
+  margin-bottom:6px;
+  color:#dcefe3;
+  border-radius:10px;
+  font-size:13px;
+  transition:.25s;
+}
+.menu-link i{font-size:17px}
+.sidebar a.menu-link:hover,
+.sidebar a.menu-link.active{
+  background:#1d7650;
+  color:white;
+}
+.main{
+  margin-left:245px;
+  padding:28px;
+  min-height:100vh;
+}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  margin-bottom:25px;
+}
+.topbar h4{
+  font-size:22px;
+  font-weight:800;
+  margin:0;
+}
+.subtitle{color:var(--muted);font-size:13px}
+.user-pill{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:white;
+  border-radius:14px;
+  padding:10px 17px;
+  box-shadow:0 4px 20px #103c2c0a;
+}
+.avatar{
+  background:var(--mint);
+  color:var(--green);
+  width:40px;height:40px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+}
+.welcome{
+  background:linear-gradient(110deg,#103c2c,#07834e);
+  border-radius:18px;
+  color:white;
+  padding:34px;
+  margin-bottom:25px;
+  position:relative;
+  overflow:hidden;
+}
+.welcome:after{
+  content:"♻";
+  position:absolute;
+  right:35px;top:0;
+  font-size:130px;
+  opacity:.09;
+  pointer-events:none;
+}
+.welcome h2{font-size:26px;font-weight:800}
+.welcome p{font-size:13px;color:#d6f3e2}
+.welcome .btn{
+  background:white;
+  color:var(--green);
+  font-weight:700;
+  border-radius:9px;
+  padding:11px 18px;
+}
+.section-title{
+  font-size:16px;
+  font-weight:800;
+  margin:28px 0 17px;
+}
+.stat-card,.panel,.action-card{
+  background:white;
+  border:1px solid #e7efe9;
+  border-radius:15px;
+  box-shadow:0 5px 20px #103c2c09;
+}
+.stat-card{
+  padding:23px;
+  height:100%;
+}
+.stat-icon{
+  width:44px;height:44px;
+  background:var(--mint);
+  color:var(--green);
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  font-size:21px;
+  margin-bottom:15px;
+}
+.stat-card h3{font-weight:800;font-size:25px}
+.stat-card p{font-size:12px;color:var(--muted);margin:0}
+.panel{padding:23px;height:100%}
+.panel h5{font-size:16px;font-weight:800;margin-bottom:18px}
+.bin-row{
+  padding:14px 0;
+  border-bottom:1px solid #edf1ee;
+}
+.bin-row:last-child{border-bottom:0}
+.bin-top{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+  margin-bottom:10px;
+  font-size:13px;
+  font-weight:600;
+}
+.bin-top small{color:var(--muted)}
+.progress{height:8px;background:#edf2ef;border-radius:20px}
+.progress-bar{border-radius:20px}
+.status{
+  font-size:10px;
+  font-weight:700;
+  border-radius:20px;
+  padding:5px 9px;
+}
+.status-ok{background:#e0f5e8;color:#16834d}
+.status-alert{background:#fff0d5;color:#9b6700}
+.status-danger{background:#ffe5e5;color:#b42323}
+.action-card{
+  display:block;
+  text-align:center;
+  padding:25px 12px;
+  height:100%;
+  color:var(--text);
+  transition:.25s;
+}
+.action-card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 12px 28px #103c2c18;
+}
+.action-card i{font-size:28px;color:var(--green)}
+.action-card h6{font-size:13px;font-weight:800;margin:13px 0 7px}
+.action-card p{font-size:11px;color:var(--muted);margin:0}
+.guide-card{
+  background:#f5faf6;
+  border:1px solid #e4efe7;
+  border-radius:12px;
+  padding:16px;
+  height:100%;
+}
+.guide-card i{color:var(--green);font-size:24px}
+.guide-card h6{font-weight:800;margin-top:10px}
+.guide-card p{font-size:12px;color:var(--muted);margin:0}
+.table{font-size:12px}
+.table th{
+  background:#f3f8f5;
+  color:var(--dark);
+}
+.table td,.table th{padding:13px;vertical-align:middle}
+.btn-green{
+  background:var(--green);
+  color:white;
+  border:0;
+  border-radius:9px;
+  padding:10px 16px;
+  font-weight:700;
+  font-size:13px;
+}
+.btn-green:hover{background:#05663d;color:white}
+.profile-line{
+  padding:12px 0;
+  border-bottom:1px solid #edf1ee;
+  font-size:13px;
+}
+.profile-line:last-child{border:0}
+.demo-label{
+  font-size:11px;
+  color:#71877a;
+  margin-bottom:14px;
+}
+.mobile-menu{display:none}
+@media(max-width:991px){
+  .sidebar{
+    transform:translateX(-100%);
+    transition:.3s;
+  }
+  .sidebar.show{transform:translateX(0)}
+  .main{margin-left:0;padding:18px}
+  .mobile-menu{display:inline-flex}
+}
+@media(max-width:575px){
+  .welcome{padding:25px}
+  .welcome h2{font-size:22px}
+  .topbar h4{font-size:18px}
+  .user-pill{padding:8px}
+  .user-pill .user-info{display:none}
+  .panel{padding:16px}
+}
+/* Professional Waste Submission Card */
+#submit-waste {
+    background: #ffffff;
+    border: 1px solid #e2e8e5;
+    border-radius: 16px;
+    padding: 26px;
+    margin: 24px 0;
+    box-shadow: 0 4px 18px rgba(20, 80, 50, 0.05);
+    font-family: inherit;
+}
+
+#submit-waste h2 {
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #183b2b;
+    margin: 0 0 6px;
+}
+
+#submit-waste > p:first-of-type {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0 0 22px;
+    line-height: 1.6;
+}
+
+#wasteSubmissionForm {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 20px;
+    align-items: end;
+}
+
+#wasteSubmissionForm label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin: 0;
+}
+
+#wasteSubmissionForm select,
+#wasteSubmissionForm input {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #d7e2db;
+    border-radius: 9px;
+    background: #f8fbf9;
+    color: #1f2937;
+    font-family: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+    outline: none;
+}
+
+#wasteSubmissionForm select:focus,
+#wasteSubmissionForm input:focus {
+    border-color: #27975b;
+    box-shadow: 0 0 0 3px rgba(39, 151, 91, 0.12);
+}
+
+#submitWasteButton {
+    grid-column: 1 / -1;
+    justify-self: start;
+    background: #238b52;
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    padding: 12px 24px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+#submitWasteButton:hover {
+    background: #176a3e;
+    transform: translateY(-1px);
+}
+
+#submitWasteButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#wasteSubmissionMessage {
+    font-size: 13px;
+    font-weight: 500;
+    margin: 14px 0 0;
+    color: #238b52;
+}
+
+#wasteSubmissionMessage:empty {
+    display: none;
+}
+
+@media (max-width: 650px) {
+    #submit-waste {
+        padding: 18px;
+    }
+
+    #wasteSubmissionForm {
+        grid-template-columns: 1fr;
+    }
+}
+#wasteSubmissionForm .waste-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+#wasteSubmissionForm .waste-field label {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+/* Waste History */
+#waste-history {
+    background: #ffffff;
+    border: 1px solid #e2e8e5;
+    border-radius: 16px;
+    padding: 24px;
+    margin: 24px 0;
+    box-shadow: 0 4px 18px rgba(20, 80, 50, 0.05);
+    font-family: inherit;
+}
+
+.history-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.history-heading h2 {
+    margin: 0 0 6px;
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 700;
+    color: #183b2b;
+}
+
+.history-heading p {
+    margin: 0;
+    font-size: 13px;
+    color: #64748b;
+}
+
+#refreshWasteHistory {
+    background: #e8f5ed;
+    color: #238b52;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#refreshWasteHistory:hover {
+    background: #d5ebdd;
+}
+
+.history-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.history-table th {
+    text-align: left;
+    padding: 13px 15px;
+    background: #f3f8f5;
+    color: #335444;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.history-table td {
+    padding: 14px 15px;
+    border-bottom: 1px solid #edf2ef;
+    color: #475569;
+}
+
+.history-table tbody tr:hover {
+    background: #fafdfa;
+}
+
+@media (max-width: 650px) {
+    #waste-history {
+        padding: 16px;
+    }
+
+    .history-heading {
+        align-items: flex-start;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <a href="../index.html" class="logo">
+    <i class="bi bi-recycle"></i> EcoWaste
+  </a>
+
+  <div class="menu-label">MAIN MENU</div>
+  <a href="#dashboard" class="menu-link active">
+    <i class="bi bi-grid"></i> Dashboard
+  </a>
+  <a href="#smart-bins" class="menu-link">
+    <i class="bi bi-trash3"></i> Smart Bins
+  </a>
+  <a href="#recycling-guide" class="menu-link">
+    <i class="bi bi-recycle"></i> Recycling Guide
+  </a>
+  <a href="#waste-history" class="menu-link">
+    <i class="bi bi-clock-history"></i> Waste History
+  </a>
+  <a href="#marketplace" class="menu-link">
+    <i class="bi bi-shop"></i> Marketplace
+  </a>
+
+  <div class="menu-label">ACCOUNT</div>
+  <a href="#profile" class="menu-link">
+    <i class="bi bi-person"></i> My Profile
+  </a>
+  <a href="/logout" class="menu-link">
+    <i class="bi bi-box-arrow-right"></i> Logout
+  </a>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main" id="dashboard">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="btn btn-light mobile-menu"
+        id="menuToggle" aria-label="Toggle menu"
+        aria-expanded="false" aria-controls="sidebar">
+        <i class="bi bi-list"></i>
+      </button>
+      <div>
+        <h4>User Dashboard</h4>
+        <span class="subtitle">
+          Monitor your waste management activities.
+        </span>
+      </div>
+    </div>
+
+    <div class="user-pill">
+      <div class="avatar"><i class="bi bi-person"></i></div>
+      <div class="user-info">
+        <strong style="font-size:12px">
+  Welcome, <span id="topbarUserName">User</span>
+</strong>
+        <div class="subtitle">Citizen Account</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WELCOME -->
+  <section class="welcome">
+    <h2>Welcome to EcoWaste!</h2>
+    <p>Together, let's build a cleaner and greener future.
+       Manage your recycling activities from one place.</p>
+    <a href="#marketplace" class="btn">
+      Explore Marketplace <i class="bi bi-arrow-right"></i>
+    </a>
+  </section>
+
+  <p class="demo-label">
+    <i class="bi bi-info-circle"></i>
+    Dashboard statistics and smart bin levels are loaded from the EcoWaste database.
+  </p>
+
+  <!-- STATISTICS -->
+  <h5 class="section-title">Overview Statistics</h5>
+  <div class="row g-3">
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-trash3"></i></div>
+        <h3 id="totalWasteValue">Loading...</h3>
+        <p>Total Waste Contributed</p>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-recycle"></i></div>
+        <h3 id="recycledWasteValue">Loading...</h3>
+        <p>Recycled Waste</p>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-bag-check"></i></div>
+        <h3 id="myListingsValue">Loading...</h3>
+        <p>My Recycling Listings</p>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-tree"></i></div>
+        <h3 id="ecoPointsValue">Loading...</h3>
+        <p>Eco Points Earned</p>
+      </div>
+    </div>
+  </div>
+<section id="submit-waste" class="waste-submission">
+    <h2>Submit Waste Contribution</h2>
+    <p>Record the waste you want to contribute.</p>
+
+    <form id="wasteSubmissionForm">
+
+    <div class="waste-field">
+        <label for="wasteMaterial">Material Type</label>
+        <select id="wasteMaterial" required>
+            <option value="">Select Material</option>
+            <option value="Plastic">Plastic</option>
+            <option value="Paper">Paper</option>
+            <option value="Glass">Glass</option>
+            <option value="Metal">Metal</option>
+            <option value="Organic">Organic</option>
+            <option value="E-Waste">E-Waste</option>
+        </select>
+    </div>
+
+    <div class="waste-field">
+        <label for="wasteWeight">Weight (kg)</label>
+        <input
+            type="number"
+            id="wasteWeight"
+            min="0.01"
+            max="99999999"
+            step="0.01"
+            placeholder="Enter weight in kg"
+            required
+        >
+    </div>
+
+    <button type="submit" id="submitWasteButton">
+        Submit Waste
+    </button>
+
+</form>
+
+    <p id="wasteSubmissionMessage" role="status"></p>
+</section>
+<section id="waste-history" class="waste-history-card">
+    <div class="history-heading">
+        <div>
+            <h2>My Waste History</h2>
+            <p>Track your submitted waste contributions.</p>
+        </div>
+        <button type="button" id="refreshWasteHistory">
+            Refresh
+        </button>
+    </div>
+
+    <div class="history-table-wrapper">
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Date & Time</th>
+                    <th>Material</th>
+                    <th>Weight</th>
+                    <th>Record ID</th>
+                </tr>
+            </thead>
+            <tbody id="wasteHistoryBody">
+                <tr>
+                    <td colspan="4">Loading history...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+
+  <!-- SMART BINS -->
+  <section id="smart-bins">
+    <h5 class="section-title">Smart Bin Monitoring</h5>
+    <div class="panel">
+      <h5>Smart Bin Status</h5>
+      <p class="subtitle">
+        Current fill levels from the EcoWaste database
+        Collection alert threshold: 50%.
+      </p>
+      <div id="binContainer"></div>
+    </div>
+  </section>
+
+  <!-- QUICK ACTIONS -->
+  <h5 class="section-title">Quick Actions</h5>
+  <div class="row g-3">
+    <div class="col-sm-6 col-xl-3">
+      <a href="#marketplace" class="action-card">
+        <i class="bi bi-plus-circle"></i>
+        <h6>My Recycling Listings</h6>
+        <p>Explore recyclable material listings</p>
+      </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <a href="#smart-bins" class="action-card">
+        <i class="bi bi-trash3"></i>
+        <h6>Smart Bins</h6>
+        <p>Check bin fill levels and alerts</p>
+      </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <a href="#waste-history" class="action-card">
+        <i class="bi bi-clock-history"></i>
+        <h6>Waste History</h6>
+        <p>View previous sample records</p>
+      </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <a href="#profile" class="action-card">
+        <i class="bi bi-person"></i>
+        <h6>My Profile</h6>
+        <p>View account information</p>
+      </a>
+    </div>
+  </div>
+
+  <!-- RECYCLING GUIDE -->
+  <section id="recycling-guide">
+    <h5 class="section-title">Recycling Guide</h5>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="guide-card">
+          <i class="bi bi-check-circle"></i>
+          <h6>Separate Waste</h6>
+          <p>Place materials in their correct waste category bins.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="guide-card">
+          <i class="bi bi-droplet"></i>
+          <h6>Keep Recyclables Clean</h6>
+          <p>Empty and clean recyclable containers where appropriate.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="guide-card">
+          <i class="bi bi-shop"></i>
+          <h6>Reuse and Sell</h6>
+          <p>Use the marketplace to list suitable recyclable materials.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARKETPLACE -->
+<section id="marketplace" class="mb-4">
+  <h5 class="section-title">Recycling Marketplace</h5>
+
+  <div class="panel mb-3">
+    <h5>Sell Your Recyclable Waste</h5>
+    <p class="subtitle">Create a listing for buyers.</p>
+
+    <form id="marketplaceSellForm">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="sellTitle">Product Title</label>
+          <input id="sellTitle" class="form-control"
+                 placeholder="Used Plastic Bottles" required>
+        </div>
+
+        <div class="col-md-6">
+          <label for="sellMaterial">Material Type</label>
+          <select id="sellMaterial" class="form-select" required>
+            <option value="">Select Material</option>
+            <option>Plastic</option>
+            <option>Paper</option>
+            <option>Glass</option>
+            <option>Metal</option>
+            <option>Organic</option>
+            <option>E-Waste</option>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label for="sellWeight">Weight (KG)</label>
+          <input id="sellWeight" type="number" step="0.01"
+                 min="0.01" class="form-control" required>
+        </div>
+
+        <div class="col-md-6">
+          <label for="sellPrice">Price (BDT)</label>
+          <input id="sellPrice" type="number" step="0.01"
+                 min="0.01" class="form-control" required>
+        </div>
+
+        <div class="col-12">
+          <label for="sellDescription">Description</label>
+          <textarea id="sellDescription" class="form-control"
+                    rows="2"></textarea>
+        </div>
+
+        <div class="col-12">
+          <button type="submit" class="btn-green">
+            Create Listing
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <p id="marketplaceSellMessage" role="status" class="mt-3"></p>
+  </div>
+
+  <div class="panel mb-3">
+    <div class="d-flex justify-content-between align-items-center">
+      <h5>Available Products</h5>
+      <button type="button" id="refreshMarketplace"
+              class="btn btn-outline-success">
+        Refresh
+      </button>
+    </div>
+    <div id="marketplaceProducts" class="row g-3 mt-2">
+      <p>Loading products...</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h5>My Marketplace Orders</h5>
+    <button type="button" id="refreshMarketplaceOrders"
+            class="btn btn-outline-success">
+      Refresh Orders
+    </button>
+    <div id="marketplaceOrders" class="mt-3">
+      <p>Loading orders...</p>
+    </div>
+  </div>
+</section>
+
+  <!-- WASTE HISTORY -->
+  <section id="waste-history">
+    <h5 class="section-title">Recent Waste History</h5>
+    <div class="panel">
+      <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Waste Category</th>
+              <th>Quantity</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>10 Nov 2026</td>
+              <td>Plastic</td>
+              <td>5 kg</td>
+              <td><span class="status status-ok">Recycled</span></td>
+            </tr>
+            <tr>
+              <td>12 Nov 2026</td>
+              <td>Organic</td>
+              <td>8 kg</td>
+              <td><span class="status status-alert">Processing</span></td>
+            </tr>
+            <tr>
+              <td>15 Nov 2026</td>
+              <td>Paper</td>
+              <td>3 kg</td>
+              <td><span class="status status-ok">Recycled</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="profile">
+    <h5 class="section-title">My Profile</h5>
+    <div class="panel mb-4">
+      <h5>Account Information</h5>
+      <div class="profile-line">
+  <strong>Name:</strong>
+  <span id="profileName">Loading...</span>
+</div>
+
+<div class="profile-line">
+  <strong>Account Type:</strong>
+  <span id="profileRole">Loading...</span>
+</div>
+
+<div class="profile-line">
+  <strong>Email:</strong>
+  <span id="profileEmail">Loading...</span>
+</div>
+
+    </div>
+  </section>
+
+  <p class="text-center subtitle py-3">
+    © 2026 EcoWaste. All Rights Reserved.
+  </p>
+
+</main>
+
+<script>
+let bins = [];
+
+async function loadRealBins() {
+  try {
+    const response = await fetch("/api/bins");
+
+    if (!response.ok) {
+      throw new Error("Failed to load bins: " + response.status);
+    }
+
+    const data = await response.json();
+
+    console.log("Smart Bin API Response:", data);
+    const colors = {
+  organic: "#198754",
+  plastic: "#1674d1",
+  paper: "#9baf9d",
+  glass: "#e6b800",
+  metal: "#65717a",
+  other: "#d9534f"
+};
+
+bins = data.map(bin => ({
+  name: bin.category.charAt(0).toUpperCase() +
+        bin.category.slice(1),
+  color: colors[bin.category.toLowerCase()] || "#65717a",
+  level: Number(bin.fill_level)
+}));
+
+renderBins();
+
+  } catch (error) {
+    console.error("Smart Bin Loading Error:", error);
+  }
+}
+
+loadRealBins();
+
+const container = document.getElementById("binContainer");
+function renderBins() {
+    container .innerHTML = "";
+     bins.forEach(bin => {
+  const alert = bin.level >= 50;
+  const statusClass = alert ? "status-danger" : "status-ok";
+  const statusText = alert ? "Collection Alert" : "Available";
+
+  const row = document.createElement("div");
+  row.className = "bin-row";
+
+  const top = document.createElement("div");
+  top.className = "bin-top";
+
+  const name = document.createElement("span");
+  name.textContent = "● " + bin.name + " Bin";
+  name.style.color = bin.color;
+
+  const badge = document.createElement("span");
+  badge.className = "status " + statusClass;
+  badge.textContent = statusText;
+
+  top.append(name, badge);
+
+  const level = document.createElement("small");
+  level.textContent = bin.level + "% filled";
+
+  const progress = document.createElement("div");
+  progress.className = "progress mt-2";
+
+  const bar = document.createElement("div");
+  bar.className = "progress-bar";
+  bar.style.width = bin.level + "%";
+  bar.style.backgroundColor = bin.color;
+  bar.setAttribute("role", "progressbar");
+  bar.setAttribute("aria-valuenow", bin.level);
+  bar.setAttribute("aria-valuemin", "0");
+  bar.setAttribute("aria-valuemax", "100");
+  bar.setAttribute("aria-label", bin.name + " bin fill level");
+
+  progress.appendChild(bar);
+  row.append(top, level, progress);
+  container.appendChild(row);
+});
+}
+async function loadMyListingsCount() {
+    const listingsElement =
+        document.getElementById("myListingsValue");
+
+    try {
+        const response = await fetch("/api/citizen/my-listings-count");
+
+        if (!response.ok) {
+            throw new Error("Failed to load listings count");
+        }
+
+        const data = await response.json();
+
+        listingsElement.textContent =
+            Number(data.total_listings);
+
+    } catch (error) {
+        console.error("My Listings Error:", error);
+        listingsElement.textContent = "Unavailable";
+    }
+}
+
+loadMyListingsCount();
+loadEcoPoints();
+
+
+async function loadRecycledWaste() {
+    const recycledWasteElement =
+        document.getElementById("recycledWasteValue");
+
+    try {
+        const response = await fetch("/api/citizen/recycled-waste");
+
+        if (!response.ok) {
+            throw new Error("Failed to load recycled waste");
+        }
+
+        const data = await response.json();
+
+        recycledWasteElement.textContent =
+            Number(data.recycled_waste_kg).toFixed(2) + " kg";
+
+    } catch (error) {
+        console.error("Recycled Waste Error:", error);
+        recycledWasteElement.textContent = "Unavailable";
+    }
+}
+
+loadRecycledWaste();
+async function loadTotalWaste() {
+  const totalWasteElement =
+    document.getElementById("totalWasteValue");
+
+  try {
+    const response = await fetch("/api/citizen/total-waste");
+
+    if (!response.ok) {
+      throw new Error("Failed to load total waste");
+    }
+
+    const data = await response.json();
+
+    totalWasteElement.textContent =
+      `${Number(data.total_waste_kg).toFixed(2)} kg`;
+
+  } catch (error) {
+    console.error("Total Waste Error:", error);
+    totalWasteElement.textContent = "Unavailable";
+  }
+}
+
+loadTotalWaste();
+async function loadEcoPoints() {
+    const ecoPointsElement = document.getElementById("ecoPointsValue");
+
+    if (!ecoPointsElement) {
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/citizen/eco-points");
+
+        if (!response.ok) {
+            throw new Error("Failed to load eco points");
+        }
+
+        const data = await response.json();
+
+        if (data.status === "success") {
+            ecoPointsElement.textContent = Number(data.eco_points).toFixed(2);
+        } else {
+            ecoPointsElement.textContent = "Unavailable";
+        }
+
+    } catch (error) {
+        console.error("Eco Points Error:", error);
+        ecoPointsElement.textContent = "Unavailable";
+    }
+}
+
+async function loadUserProfile() {
+  try {
+    const response = await fetch("/api/session");
+
+    if (!response.ok) {
+      throw new Error("Failed to load user session");
+    }
+
+    const data = await response.json();
+
+    if (!data.logged_in || !data.user) {
+      throw new Error("User is not logged in");
+    }
+
+    const user = data.user;
+    document.getElementById("topbarUserName").textContent =
+  user.full_name || "User";
+    document.getElementById("profileName").textContent =
+      user.full_name || "Not Available";
+
+    document.getElementById("profileRole").textContent =
+      user.role === "citizen" ? "Citizen" : (user.role || "Not Available");
+
+    document.getElementById("profileEmail").textContent =
+      user.email || "Not Available";
+
+  } catch (error) {
+    console.error("Profile Loading Error:", error);
+
+    document.getElementById("profileName").textContent = "Unable to load";
+    document.getElementById("profileRole").textContent = "Unable to load";
+    document.getElementById("profileEmail").textContent = "Unable to load";
+  }
+}
+
+loadUserProfile();
+const sidebar = document.getElementById("sidebar");
+const toggle = document.getElementById("menuToggle");
+
+toggle.addEventListener("click", () => {
+  const isOpen = sidebar.classList.toggle("show");
+  toggle.setAttribute("aria-expanded", String(isOpen));
+});
+
+const citizenSidebarLinks = document.querySelectorAll(
+  ".sidebar .menu-link"
+);
+
+function updateCitizenSidebar() {
+  const currentSection = window.location.hash || "#overview";
+
+  citizenSidebarLinks.forEach(link => {
+    link.classList.toggle(
+      "active",
+      link.getAttribute("href") === currentSection
+    );
+  });
+}
+
+citizenSidebarLinks.forEach(link => {
+  link.addEventListener("click", () => {
+    sidebar.classList.remove("show");
+    toggle.setAttribute("aria-expanded", "false");
+  });
+});
+
+window.addEventListener("hashchange", updateCitizenSidebar);
+
+updateCitizenSidebar();
+
+
+
+// Waste Submission Form JavaScript
+const wasteForm = document.getElementById("wasteSubmissionForm");
+
+if (wasteForm) {
+    wasteForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const material = document.getElementById("wasteMaterial").value;
+        const weight = document.getElementById("wasteWeight").value;
+        const message = document.getElementById("wasteSubmissionMessage");
+        const button = document.getElementById("submitWasteButton");
+
+        button.disabled = true;
+        message.textContent = "Submitting...";
+
+        try {
+            const response = await fetch("/api/citizen/submit-waste", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    material_type: material,
+                    weight_kg: weight
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || data.status !== "success") {
+                throw new Error(data.message || "Submission failed");
+            }
+
+            message.textContent = "Waste submitted successfully!";
+            wasteForm.reset();
+
+            if (typeof loadTotalWaste === "function") {
+                await loadTotalWaste();
+            }
+                await loadWasteHistory();
+        } catch (error) {
+            message.textContent = error.message;
+        } finally {
+            button.disabled = false;
+        }
+    });
+}
+async function loadWasteHistory() {
+    const tbody = document.getElementById("wasteHistoryBody");
+
+    if (!tbody) return;
+
+    tbody.innerHTML = "<tr><td colspan='4'>Loading history...</td></tr>";
+
+    try {
+        const response = await fetch("/api/citizen/waste-history");
+
+        if (!response.ok) {
+            throw new Error("Failed to load waste history");
+        }
+
+        const data = await response.json();
+
+        if (data.status !== "success") {
+            throw new Error(data.message || "Unable to load history");
+        }
+
+        tbody.innerHTML = "";
+
+        if (!data.history || data.history.length === 0) {
+            tbody.innerHTML =
+                "<tr><td colspan='4'>No waste contributions found.</td></tr>";
+            return;
+        }
+
+        data.history.forEach(function (record) {
+            const row = document.createElement("tr");
+
+            const dateCell = document.createElement("td");
+            const materialCell = document.createElement("td");
+            const weightCell = document.createElement("td");
+            const idCell = document.createElement("td");
+
+            dateCell.textContent = record.contributed_at || "N/A";
+            materialCell.textContent = record.material_type;
+            weightCell.textContent =
+                Number(record.weight_kg).toFixed(2) + " kg";
+            idCell.textContent = "#" + record.id;
+
+            row.appendChild(dateCell);
+            row.appendChild(materialCell);
+            row.appendChild(weightCell);
+            row.appendChild(idCell);
+
+            tbody.appendChild(row);
+        });
+
+    } catch (error) {
+        console.error("Waste History Error:", error);
+        tbody.innerHTML =
+            "<tr><td colspan='4'>Unable to load waste history.</td></tr>";
+    }
+}
+
+loadWasteHistory();
+
+const refreshHistoryButton =
+    document.getElementById("refreshWasteHistory");
+
+if (refreshHistoryButton) {
+    refreshHistoryButton.addEventListener("click", loadWasteHistory);
+}
+// ===== ECOWASTE MARKETPLACE =====
+
+const marketplaceForm = document.getElementById("marketplaceSellForm");
+const marketplaceProducts = document.getElementById("marketplaceProducts");
+const marketplaceOrders = document.getElementById("marketplaceOrders");
+
+async function loadMarketplaceProducts() {
+  marketplaceProducts.textContent = "Loading products...";
+
+  try {
+    const response = await fetch("/api/marketplace/listings");
+    if (!response.ok) throw new Error("Could not load products");
+
+    const data = await response.json();
+    marketplaceProducts.innerHTML = "";
+
+    const listings = data.listings || [];
+
+    if (!listings.length) {
+      marketplaceProducts.textContent = "No products available.";
+      return;
+    }
+
+    listings.forEach(item => {
+      const col = document.createElement("div");
+      col.className = "col-md-6 col-xl-4";
+
+      const card = document.createElement("div");
+      card.className = "card h-100 p-3";
+
+      const title = document.createElement("h6");
+      title.textContent = item.title;
+
+      const details = document.createElement("p");
+      details.textContent =
+        `${item.material_type} | ${item.weight_kg} KG | BDT ${item.price}`;
+
+      const button = document.createElement("button");
+      button.className = "btn btn-success";
+      button.textContent = "Buy Now";
+      button.disabled = item.status !== "available";
+
+      button.addEventListener("click", async () => {
+        const quantity = Number(prompt(
+          "How many KG do you want to buy?",
+          item.weight_kg
+        ));
+
+        if (!Number.isFinite(quantity) || quantity <= 0 ||
+            quantity > Number(item.weight_kg)) {
+          alert("Please enter a valid quantity.");
+          return;
+        }
+
+        try {
+          const res = await fetch("/api/marketplace/orders", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            credentials: "same-origin",
+            body: JSON.stringify({
+              listing_id: item.id,
+              quantity_kg: quantity
+            })
+          });
+
+          const result = await res.json();
+
+          if (!res.ok || result.status !== "success") {
+            throw new Error(result.message || "Order failed");
+          }
+
+          alert("Order placed successfully!");
+          loadMarketplaceOrders();
+          loadMarketplaceProducts();
+        } catch (error) {
+          alert(error.message);
+        }
+      });
+
+      card.append(title, details, button);
+      col.appendChild(card);
+      marketplaceProducts.appendChild(col);
+    });
+
+  } catch (error) {
+    marketplaceProducts.textContent = error.message;
+  }
+}
+
+if (marketplaceForm) {
+  marketplaceForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const message = document.getElementById("marketplaceSellMessage");
+    message.textContent = "Creating listing...";
+
+    const payload = {
+      title: document.getElementById("sellTitle").value.trim(),
+      material_type: document.getElementById("sellMaterial").value,
+      weight_kg: Number(document.getElementById("sellWeight").value),
+      price: Number(document.getElementById("sellPrice").value),
+      description: document.getElementById("sellDescription").value.trim()
+    };
+
+    try {
+      const response = await fetch("/api/marketplace/listings", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        credentials: "same-origin",
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || result.status !== "success") {
+        throw new Error(result.message || "Listing failed");
+      }
+
+      message.textContent = "Listing created successfully!";
+      marketplaceForm.reset();
+      loadMarketplaceProducts();
+
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  });
+}
+
+async function loadMarketplaceOrders() {
+  marketplaceOrders.textContent = "Loading orders...";
+
+  try {
+    const response = await fetch("/api/marketplace/orders");
+
+    if (!response.ok) {
+      throw new Error("Could not load orders");
+    }
+
+    const data = await response.json();
+    const orders = data.orders || [];
+
+    const sessionResponse = await fetch("/api/session");
+
+    if (!sessionResponse.ok) {
+      throw new Error("Could not load session");
+    }
+
+    const sessionData = await sessionResponse.json();
+
+    const currentUserId = Number(
+      sessionData.user_id ?? sessionData.user?.id
+    );
+
+    marketplaceOrders.innerHTML = "";
+
+    if (!orders.length) {
+      marketplaceOrders.textContent = "No orders yet.";
+      return;
+    }
+
+    const paymentMethods = {
+      bkash: "bKash",
+      nagad: "Nagad",
+      rocket: "Rocket",
+      card: "Debit / Credit Card",
+      cash: "Cash on Delivery"
+    };
+
+    orders.forEach(order => {
+
+      const isBuyer =
+        Number(order.buyer_id) === currentUserId;
+
+      const isSeller =
+        Number(order.seller_id) === currentUserId;
+
+      const paymentStatus =
+        order.payment_status || "unpaid";
+
+      const buyerConfirmed =
+        Number(order.buyer_confirmed) === 1;
+
+      const sellerConfirmed =
+        Number(order.seller_confirmed) === 1;
+
+      const amount =
+        Number(order.total_price || 0).toFixed(2);
+
+      const card = document.createElement("div");
+
+      card.className =
+        "border rounded-3 p-3 mb-3 shadow-sm";
+
+      marketplaceOrders.appendChild(card);
+
+      function addText(value, className = "") {
+        const element = document.createElement("p");
+        element.className = className;
+        element.textContent = value;
+        card.appendChild(element);
+        return element;
+      }
+
+      addText(
+        "Order #" + order.order_id,
+        "fw-bold mb-2"
+      );
+
+      addText(
+        order.title || "Marketplace Product",
+        "fw-bold"
+      );
+
+      addText(
+        "Quantity: " + order.quantity_kg + " KG"
+      );
+
+      addText(
+        "Your Role: " + (isBuyer ? "Buyer" : "Seller")
+      );
+
+      addText(
+        "Total Amount: ৳" + amount,
+        "text-success fw-bold"
+      );
+
+      addText("Order Status: " + order.status);
+
+      addText(
+        "Payment Status: " +
+        (paymentStatus === "paid"
+          ? "Paid (Simulated)"
+          : paymentStatus === "pending"
+          ? "Pending"
+          : "Unpaid"),
+        paymentStatus === "paid"
+          ? "text-success fw-bold"
+          : "text-warning fw-bold"
+      );
+
+      if (order.payment_method) {
+        addText(
+          "Payment Method: " +
+          (paymentMethods[order.payment_method] ||
+          order.payment_method)
+        );
+      }
+
+      if (order.transaction_id) {
+        addText(
+          "Transaction ID: " + order.transaction_id,
+          "small text-break"
+        );
+      }
+
+      if (
+        order.status === "accepted" &&
+        isBuyer &&
+        paymentStatus === "unpaid"
+      ) {
+
+        addText(
+          "Select Payment Method",
+          "fw-bold mt-3"
+        );
+
+        const select =
+          document.createElement("select");
+
+        select.className = "form-select mb-3";
+
+        const placeholder =
+          document.createElement("option");
+
+        placeholder.value = "";
+        placeholder.textContent =
+          "Choose payment method";
+
+        select.appendChild(placeholder);
+
+        Object.entries(paymentMethods).forEach(
+          ([value, label]) => {
+
+            const option =
+              document.createElement("option");
+
+            option.value = value;
+            option.textContent = label;
+
+            select.appendChild(option);
+          }
+        );
+
+        card.appendChild(select);
+
+        const payBtn =
+          document.createElement("button");
+
+        payBtn.type = "button";
+
+        payBtn.className =
+          "btn btn-success w-100 mb-2";
+
+        payBtn.textContent =
+          "Simulate Payment ৳" + amount;
+
+        select.addEventListener("change", () => {
+          payBtn.textContent =
+            select.value === "cash"
+              ? "Confirm Cash on Delivery"
+              : "Simulate Payment ৳" + amount;
+        });
+
+        payBtn.addEventListener("click", async () => {
+
+          if (!select.value) {
+            alert("Please select a payment method.");
+            return;
+          }
+
+          if (!window.confirm(
+            "Confirm demo payment? No real money will be deducted."
+          )) return;
+
+          payBtn.disabled = true;
+
+          try {
+            const paymentResponse = await fetch(
+              "/api/marketplace/orders/" +
+              order.order_id + "/pay",
+              {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                  "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                  payment_method: select.value
+                })
+              }
+            );
+
+            const result =
+              await paymentResponse.json();
+
+            if (!paymentResponse.ok) {
+              throw new Error(
+                result.message || "Payment failed"
+              );
+            }
+
+            alert(
+              result.payment_status === "pending"
+                ? "Demo Cash on Delivery selected."
+                : "Simulated payment successful!"
+            );
+
+            await loadMarketplaceOrders();
+
+          } catch (error) {
+            alert(error.message);
+            payBtn.disabled = false;
+          }
+        });
+
+        card.appendChild(payBtn);
+
+        addText(
+          "Test Mode: No real money will be deducted.",
+          "small text-muted"
+        );
+      }
+
+      if (order.status === "accepted") {
+
+        addText(
+          "Product Received: " +
+          (buyerConfirmed ? "Confirmed" : "Waiting"),
+          "small"
+        );
+
+        addText(
+          "Seller Payment Confirmation: " +
+          (sellerConfirmed ? "Confirmed" : "Waiting"),
+          "small"
+        );
+
+        const canBuyerConfirm =
+          isBuyer &&
+          !buyerConfirmed &&
+          paymentStatus === "paid";
+
+        const canSellerConfirm =
+          isSeller &&
+          !sellerConfirmed &&
+          (
+            paymentStatus === "paid" ||
+            (
+              order.payment_method === "cash" &&
+              paymentStatus === "pending"
+            )
+          );
+
+        if (canBuyerConfirm || canSellerConfirm) {
+
+          const confirmBtn =
+            document.createElement("button");
+
+          confirmBtn.type = "button";
+
+          confirmBtn.className =
+            "btn btn-success btn-sm mb-2";
+
+          confirmBtn.textContent = isBuyer
+            ? "Confirm Received"
+            : "Confirm Payment";
+
+          confirmBtn.addEventListener(
+            "click", async () => {
+
+              const message = isBuyer
+                ? "Confirm that you received the product?"
+                : "Confirm demo payment receipt?";
+
+              if (!window.confirm(message)) return;
+
+              confirmBtn.disabled = true;
+
+              try {
+                const confirmResponse = await fetch(
+                  "/api/marketplace/orders/" +
+                  order.order_id + "/confirm",
+                  {
+                    method: "POST",
+                    credentials: "same-origin"
+                  }
+                );
+
+                const result =
+                  await confirmResponse.json();
+
+                if (!confirmResponse.ok) {
+                  throw new Error(
+                    result.message ||
+                    "Confirmation failed"
+                  );
+                }
+
+                alert(
+                  result.order_status === "completed"
+                    ? "Transaction completed!"
+                    : "Confirmation saved."
+                );
+
+                await loadMarketplaceOrders();
+                await loadMarketplaceProducts();
+
+              } catch (error) {
+                alert(error.message);
+                confirmBtn.disabled = false;
+              }
+            }
+          );
+
+          card.appendChild(confirmBtn);
+        }
+      }
+
+      if (order.status === "completed") {
+  addText(
+    paymentStatus === "paid"
+      ? "Transaction Completed (Demo)"
+      : "Completed — Legacy Order",
+    "text-success fw-bold"
+  );
+
+  if (paymentStatus === "paid" && order.transaction_id) {
+
+    const receiptBtn = document.createElement("button");
+
+    receiptBtn.type = "button";
+    receiptBtn.className = "btn btn-outline-success btn-sm mt-2";
+    receiptBtn.textContent = "View Payment Receipt";
+
+    receiptBtn.addEventListener("click", () => {
+
+      const receipt = window.open(
+        "", "_blank", "width=650,height=800"
+      );
+
+      if (!receipt) {
+        alert("Please allow popups to view the receipt.");
+        return;
+      }
+
+      receipt.document.title = "EcoWaste Payment Receipt";
+
+      receipt.document.body.style.cssText =
+        "font-family:Arial,sans-serif;max-width:550px;" +
+        "margin:30px auto;padding:25px;color:#222;";
+
+      function addLine(value, tag = "p") {
+        const element = receipt.document.createElement(tag);
+        element.textContent = value;
+        receipt.document.body.appendChild(element);
+        return element;
+      }
+
+      const heading = addLine("EcoWaste", "h1");
+      heading.style.color = "#198754";
+
+      addLine("Payment Receipt", "h2");
+      addLine("DEMO TRANSACTION");
+
+      const total = addLine("৳" + amount, "h1");
+      total.style.color = "#198754";
+
+      addLine("Payment Successful (Simulated)");
+
+      receipt.document.body.appendChild(
+        receipt.document.createElement("hr")
+      );
+
+      addLine("Order ID: #" + order.order_id);
+      addLine("Product: " + order.title);
+      addLine("Quantity: " + order.quantity_kg + " KG");
+      addLine("Payment Method: " +
+        (paymentMethods[order.payment_method] ||
+        order.payment_method));
+      addLine("Payment Status: Paid (Simulated)");
+      addLine("Order Status: Completed");
+      addLine("Transaction ID: " + order.transaction_id);
+      addLine("Payment Date: " + (order.paid_at || "N/A"));
+      addLine("Buyer Confirmation: Confirmed");
+      addLine("Seller Confirmation: Confirmed");
+
+      receipt.document.body.appendChild(
+        receipt.document.createElement("hr")
+      );
+
+      addLine("Thank you for contributing to a greener planet.");
+
+      addLine(
+        "Educational demonstration. No real money transferred."
+      );
+
+      const printBtn = receipt.document.createElement("button");
+
+      printBtn.textContent = "Print / Save as PDF";
+
+      printBtn.style.cssText =
+        "background:#198754;color:white;border:0;" +
+        "padding:12px 20px;border-radius:6px;" +
+        "cursor:pointer;width:100%;font-size:16px;";
+
+      const style = receipt.document.createElement("style");
+      style.textContent =
+        "@media print { button { display:none; } }";
+
+      receipt.document.head.appendChild(style);
+
+      printBtn.addEventListener("click", () => {
+        receipt.print();
+      });
+
+      receipt.document.body.appendChild(printBtn);
+    });
+
+    card.appendChild(receiptBtn);
+  }
+}
+
+
+      if (
+        order.status === "pending" &&
+        isSeller
+      ) {
+
+        const actions =
+          document.createElement("div");
+
+        actions.className = "mt-2";
+
+        for (const action of ["accept", "reject"]) {
+
+          const btn =
+            document.createElement("button");
+
+          btn.type = "button";
+
+          btn.textContent =
+            action === "accept"
+              ? "Accept"
+              : "Reject";
+
+          btn.className =
+            action === "accept"
+              ? "btn btn-success btn-sm me-2"
+              : "btn btn-danger btn-sm me-2";
+
+          btn.addEventListener("click", async () => {
+
+            btn.disabled = true;
+
+            try {
+              const decisionResponse = await fetch(
+                "/api/marketplace/orders/" +
+                order.order_id + "/decision",
+                {
+                  method: "POST",
+                  credentials: "same-origin",
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    action: action
+                  })
+                }
+              );
+
+              const result =
+                await decisionResponse.json();
+
+              if (!decisionResponse.ok) {
+                throw new Error(
+                  result.message || "Action failed"
+                );
+              }
+
+              alert("Order " + action + " successful!");
+
+              await loadMarketplaceOrders();
+              await loadMarketplaceProducts();
+
+            } catch (error) {
+              alert(error.message);
+              btn.disabled = false;
+            }
+          });
+
+          actions.appendChild(btn);
+        }
+
+        card.appendChild(actions);
+      }
+    });
+
+  } catch (error) {
+    marketplaceOrders.textContent = error.message;
+  }
+}
+
+
+document.getElementById("refreshMarketplace")
+  ?.addEventListener("click", loadMarketplaceProducts);
+
+document.getElementById("refreshMarketplaceOrders")
+  ?.addEventListener("click", loadMarketplaceOrders);
+
+loadMarketplaceProducts();
+loadMarketplaceOrders();
+</script>
+</body>
+</html>
+
